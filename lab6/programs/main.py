@@ -18,6 +18,7 @@
 """
 
 import argparse
+import atexit
 import datetime as dt
 import sys
 import unittest
@@ -62,6 +63,9 @@ def run_tests():
     outcomes.update({t.id(): "FAIL" for t, _ in result.failures})
     outcomes.update({t.id(): "ERROR" for t, _ in result.errors})
     support.write_protocol(outcomes)
+    # Протокол уже записан с итогами TestResult (включая ERROR); отключаем
+    # повторную запись при выходе, чтобы она не перезаписала его неполной версией.
+    atexit.unregister(support._write_on_exit)
     return {"total": result.testsRun, "passed": result.testsRun - len(result.failures) - len(result.errors),
             "failed": len(result.failures), "errors": len(result.errors)}
 

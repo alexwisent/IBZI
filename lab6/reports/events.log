@@ -1,9 +1,9 @@
-2026-12-04T21:29:42 [load] загружено файлов: actors.json, controls.json, evidence.json, scenarios.json, sources.json, system.json
-2026-12-04T21:29:42 [validate] ошибок нет
-2026-12-04T21:29:42 [analyse] сценариев: 8; до мер: {'confirmed': 4, 'unknown': 2, 'blocked': 2}
-2026-12-04T21:29:42 [controls] применены: ['C01', 'C02', 'C03', 'C04', 'C05', 'C06', 'C09']; не применены: ['C07', 'C08']
-2026-12-04T21:29:42 [analyse] после мер: {'confirmed': 1, 'unknown': 2, 'blocked': 5}
-2026-12-04T21:29:42 [conflicts] конфликты не обнаружены
-2026-12-04T21:29:42 [audit] протокол дефектов и опытов записан
-2026-12-04T21:29:42 [tests] тестов: 30, успешно: 30
-2026-12-04T21:29:42 [export] записано: documents/system_scope.txt, documents/threat_model.json, documents/actor_model.json, reports/remediation_plan.json, reports/final_report.txt, reports/conflicts.txt
+2026-12-04T22:19:56 [load] загружено файлов: actors.json, controls.json, evidence.json, scenarios.json, sources.json, system.json
+2026-12-04T22:19:56 [validate] ошибок нет
+2026-12-04T22:19:56 [analyse] сценариев: 8; до мер: {'confirmed': 4, 'unknown': 2, 'blocked': 2}
+2026-12-04T22:19:56 [controls] применены: ['C01', 'C02', 'C03', 'C04', 'C05', 'C06', 'C09']; не применены: ['C07', 'C08']
+2026-12-04T22:19:56 [analyse] после мер: {'confirmed': 1, 'unknown': 2, 'blocked': 5}
+2026-12-04T22:19:56 [conflicts] конфликты не обнаружены
+2026-12-04T22:19:56 [audit] протокол дефектов и опытов записан
+2026-12-04T22:19:56 [tests] тестов: 30, успешно: 30
+2026-12-04T22:19:56 [export] записано: documents/system_scope.txt, documents/threat_model.json, documents/actor_model.json, reports/remediation_plan.json, reports/final_report.txt, reports/conflicts.txt
