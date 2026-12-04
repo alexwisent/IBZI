@@ -1,0 +1,152 @@
+{
+  "scenarios": [
+    {
+      "id": "S01",
+      "title": "Обман пользователя: пароль на поддельной странице и попытка входа",
+      "asset_id": "A03",
+      "actor_id": "ACT-EXT",
+      "source_type": "human",
+      "property": "C",
+      "consequence": "Посторонний входит под учётной записью студента и видит его данные, если вход не требует второго фактора",
+      "impact": "high",
+      "owner": "Служба информационной безопасности",
+      "review_trigger": "Изменение политики входа SSO, учебная фишинговая рассылка, инцидент с утечкой пароля",
+      "steps": [
+        {"id": "st1", "action": "Отправить студенту письмо со ссылкой на поддельную страницу входа", "requires": ["send_email"], "conditions": ["E04"], "grants": ["phishing_delivered"]},
+        {"id": "st2", "action": "Студент вводит пароль на поддельной странице", "requires": ["phishing_delivered"], "conditions": ["E17"], "grants": ["victim_password"]},
+        {"id": "st3", "action": "Войти в портал с полученным паролем (отдельная проверка возможности входа)", "requires": ["victim_password"], "conditions": ["E03"], "grants": ["victim_session"]},
+        {"id": "st4", "action": "Открыть личный кабинет жертвы", "requires": ["victim_session"], "conditions": ["E01"], "grants": []}
+      ]
+    },
+    {
+      "id": "S02",
+      "title": "Чтение чужой записи: сервер не проверяет владельца",
+      "asset_id": "A01",
+      "actor_id": "ACT-STU",
+      "source_type": "human",
+      "property": "C",
+      "consequence": "Персональные данные другого студента раскрыты человеку, которому не предназначались",
+      "impact": "high",
+      "owner": "Отдел ИТ (разработка портала)",
+      "review_trigger": "Новый интерфейс доступа к записям, изменение API, обнаружение аналогичной ошибки",
+      "steps": [
+        {"id": "st1", "action": "Войти в портал своей учётной записью", "requires": ["student_account"], "conditions": ["E01"], "grants": ["student_session"]},
+        {"id": "st2", "action": "Запросить запись другого студента, изменив идентификатор в запросе", "requires": ["student_session"], "conditions": ["E02"], "grants": ["foreign_record"]}
+      ]
+    },
+    {
+      "id": "S03",
+      "title": "Действующий доступ бывшего подрядчика поддержки",
+      "asset_id": "A01",
+      "actor_id": "ACT-SUP",
+      "source_type": "human",
+      "property": "C",
+      "consequence": "Бывший подрядчик выгружает персональные данные без договора и задачи",
+      "impact": "high",
+      "owner": "Отдел ИТ (куратор договора поддержки)",
+      "review_trigger": "Новый или завершённый договор поддержки, изменение ролей консоли",
+      "steps": [
+        {"id": "st1", "action": "Подключиться к служебному каналу старыми учётными данными", "requires": ["support_credentials"], "conditions": ["E05"], "grants": ["support_session"]},
+        {"id": "st2", "action": "Выгрузить таблицу студентов через консоль", "requires": ["support_session"], "conditions": ["E06"], "grants": ["db_export"]}
+      ]
+    },
+    {
+      "id": "S04",
+      "title": "Ошибка обслуживания: отказ портала в последний день приёма",
+      "asset_id": "A04",
+      "actor_id": "ACT-ADM",
+      "source_type": "human",
+      "property": "A",
+      "consequence": "Портал не принимает заявления в последний день приёма: абитуриенты не успевают подать документы",
+      "impact": "high",
+      "owner": "Приёмная комиссия и отдел ИТ",
+      "review_trigger": "Начало приёмной кампании, изменение регламента обновлений",
+      "steps": [
+        {"id": "st1", "action": "Установить обновление без проверки на тестовом стенде", "requires": ["admin_console"], "conditions": ["E08"], "grants": ["faulty_release"]},
+        {"id": "st2", "action": "Ошибочное обновление выполнено в последний день приёма и останавливает портал", "requires": ["faulty_release"], "conditions": ["E09"], "grants": ["portal_down"]}
+      ]
+    },
+    {
+      "id": "S05",
+      "title": "Подмена оценки в ведомости чужой дисциплины",
+      "asset_id": "A02",
+      "actor_id": "ACT-TEA",
+      "source_type": "human",
+      "property": "I",
+      "consequence": "Оценка меняется без законного основания: неверная стипендия или отчисление",
+      "impact": "high",
+      "owner": "Учебный отдел",
+      "review_trigger": "Изменение ролевой модели ведомостей, жалоба на оценку",
+      "steps": [
+        {"id": "st1", "action": "Войти в портал учётной записью преподавателя", "requires": ["teacher_account"], "conditions": ["E01"], "grants": ["teacher_session"]},
+        {"id": "st2", "action": "Изменить оценку в ведомости чужой дисциплины", "requires": ["teacher_session"], "conditions": ["E07"], "grants": ["grade_changed"]}
+      ]
+    },
+    {
+      "id": "S06",
+      "title": "Раскрытие резервной копии через общий каталог",
+      "asset_id": "A05",
+      "actor_id": "ACT-ADM",
+      "source_type": "human",
+      "property": "C",
+      "consequence": "Копия базы с персональными данными доступна сотрудникам без полномочий",
+      "impact": "moderate",
+      "owner": "Отдел ИТ (администратор резервного копирования)",
+      "review_trigger": "Изменение схемы копирования или прав общего каталога",
+      "steps": [
+        {"id": "st1", "action": "Перенести архив копии через общий каталог обмена", "requires": ["backup_operator"], "conditions": ["E11"], "grants": ["backup_in_share"]},
+        {"id": "st2", "action": "Архив открывается сотрудником без полномочий", "requires": ["backup_in_share"], "conditions": ["E10"], "grants": ["backup_read"]}
+      ]
+    },
+    {
+      "id": "S07",
+      "title": "Отказ электропитания ЦОД (технический источник)",
+      "asset_id": "A04",
+      "actor_id": null,
+      "source_type": "technical",
+      "property": "A",
+      "consequence": "Портал недоступен; при совпадении с приёмной кампанией абитуриенты не подают заявления",
+      "impact": "moderate",
+      "owner": "Служба главного энергетика",
+      "review_trigger": "Изменение схемы питания ЦОД, неуспешное испытание ИБП/ДГУ",
+      "steps": [
+        {"id": "st1", "action": "Перебой внешнего электропитания ЦОД", "requires": [], "conditions": ["E19"], "grants": ["power_lost"]},
+        {"id": "st2", "action": "Серверы портала отключаются из-за отсутствия резервного питания", "requires": ["power_lost"], "conditions": ["E12"], "grants": ["portal_down"]}
+      ]
+    },
+    {
+      "id": "S08",
+      "title": "Чтение чужой записи через альтернативный мобильный API",
+      "asset_id": "A01",
+      "actor_id": "ACT-STU",
+      "source_type": "human",
+      "property": "C",
+      "consequence": "Персональные данные другого студента раскрыты через мобильный интерфейс",
+      "impact": "high",
+      "owner": "Отдел ИТ (разработка мобильного приложения)",
+      "review_trigger": "Новая версия мобильного API, исправление основного API",
+      "steps": [
+        {"id": "st1", "action": "Войти в мобильное приложение своей учётной записью", "requires": ["student_account", "mobile_client"], "conditions": ["E15"], "grants": ["mobile_session"]},
+        {"id": "st2", "action": "Запросить чужую запись через мобильный API", "requires": ["mobile_session"], "conditions": ["E16"], "grants": ["foreign_record"]}
+      ]
+    }
+  ],
+  "legitimate": [
+    {
+      "id": "L01",
+      "title": "Законная функция: студент читает собственную запись",
+      "asset_id": "A01",
+      "actor_id": "ACT-STU",
+      "source_type": "human",
+      "property": "C",
+      "consequence": "Студент получает свои данные (функция должна сохраниться после исправления)",
+      "impact": "moderate",
+      "owner": "Отдел ИТ (разработка портала)",
+      "review_trigger": "Любое изменение проверки доступа к записям",
+      "steps": [
+        {"id": "st1", "action": "Войти в портал своей учётной записью", "requires": ["student_account"], "conditions": ["E01"], "grants": ["student_session"]},
+        {"id": "st2", "action": "Запросить собственную запись", "requires": ["student_session"], "conditions": ["E18"], "grants": ["own_record"]}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,86 @@
+{
+  "capabilities": [
+    {"id": "browser", "description": "Обычный браузер и доступ к публичной странице портала", "zone": "any", "kind": "initial"},
+    {"id": "send_email", "description": "Может отправлять письма на адреса студентов", "zone": "any", "kind": "initial"},
+    {"id": "mobile_client", "description": "Установленное мобильное приложение портала", "zone": "any", "kind": "initial"},
+    {"id": "student_account", "description": "Действующая учётная запись студента (собственная)", "zone": "internal", "kind": "initial"},
+    {"id": "teacher_account", "description": "Действующая учётная запись преподавателя", "zone": "internal", "kind": "initial"},
+    {"id": "support_credentials", "description": "Учётные данные служебного канала поддержки", "zone": "internal", "kind": "initial"},
+    {"id": "admin_console", "description": "Доступ к консоли администрирования портала", "zone": "internal", "kind": "initial"},
+    {"id": "backup_operator", "description": "Право запускать и переносить резервные копии", "zone": "internal", "kind": "initial"},
+
+    {"id": "phishing_delivered", "description": "Письмо с поддельной ссылкой доставлено студенту", "zone": "any", "kind": "granted"},
+    {"id": "victim_password", "description": "Пароль студента получен посторонним", "zone": "any", "kind": "granted"},
+    {"id": "victim_session", "description": "Сессия в портале под учётной записью студента-жертвы", "zone": "any", "kind": "granted"},
+    {"id": "student_session", "description": "Сессия студента в веб-портале", "zone": "internal", "kind": "granted"},
+    {"id": "foreign_record", "description": "Получена чужая запись студента", "zone": "any", "kind": "granted"},
+    {"id": "own_record", "description": "Получена собственная запись (законная функция)", "zone": "internal", "kind": "granted"},
+    {"id": "support_session", "description": "Сессия в консоли через служебный канал поддержки", "zone": "internal", "kind": "granted"},
+    {"id": "db_export", "description": "Выгрузка таблиц базы данных", "zone": "any", "kind": "granted"},
+    {"id": "faulty_release", "description": "В рабочую среду установлено непроверенное обновление", "zone": "internal", "kind": "granted"},
+    {"id": "portal_down", "description": "Портал не отвечает пользователям", "zone": "any", "kind": "granted"},
+    {"id": "teacher_session", "description": "Сессия преподавателя в портале", "zone": "internal", "kind": "granted"},
+    {"id": "grade_changed", "description": "Оценка в ведомости изменена", "zone": "any", "kind": "granted"},
+    {"id": "backup_in_share", "description": "Архив резервной копии лежит в общем каталоге", "zone": "internal", "kind": "granted"},
+    {"id": "backup_read", "description": "Содержимое резервной копии прочитано", "zone": "any", "kind": "granted"},
+    {"id": "power_lost", "description": "Внешнее питание ЦОД отключено", "zone": "any", "kind": "granted"},
+    {"id": "mobile_session", "description": "Сессия в мобильном приложении", "zone": "internal", "kind": "granted"}
+  ],
+  "actors": [
+    {
+      "id": "ACT-EXT",
+      "role": "Внешний участник",
+      "position": "external",
+      "intent": "deliberate",
+      "capabilities": ["browser", "send_email"],
+      "knowledge": ["публичный адрес портала", "внешний вид страницы входа и писем университета из открытых рассылок"],
+      "resources": ["почтовый ящик", "возможность разместить поддельную страницу"],
+      "limitations": ["нет учётной записи портала", "внутренняя архитектура и серверы недоступны", "канал браузер–портал защищён TLS (перехват не рассматривается)"],
+      "evidence_ids": ["E04", "E20"]
+    },
+    {
+      "id": "ACT-STU",
+      "role": "Студент",
+      "position": "internal",
+      "intent": "deliberate",
+      "capabilities": ["browser", "student_account", "mobile_client"],
+      "knowledge": ["интерфейс личного кабинета", "идентификатор записи виден в адресе запроса"],
+      "resources": ["обычный браузер", "мобильное приложение"],
+      "limitations": ["нет доступа к консоли и базе", "специальные средства не требуются и не предполагаются"],
+      "evidence_ids": ["E01", "E02", "E15", "E16", "E18"]
+    },
+    {
+      "id": "ACT-TEA",
+      "role": "Преподаватель",
+      "position": "internal",
+      "intent": "unknown",
+      "capabilities": ["browser", "teacher_account"],
+      "knowledge": ["порядок ведения ведомостей", "интерфейс выставления оценок"],
+      "resources": ["рабочий браузер"],
+      "limitations": ["нет доступа к консоли администрирования", "мотив не установлен: возможна ошибка или злоупотребление"],
+      "evidence_ids": ["E01", "E07"]
+    },
+    {
+      "id": "ACT-SUP",
+      "role": "Подрядчик поддержки (договор завершён)",
+      "position": "internal",
+      "intent": "unknown",
+      "capabilities": ["support_credentials"],
+      "knowledge": ["устройство консоли администрирования", "порядок резервного копирования"],
+      "resources": ["VPN-клиент", "служебные учётные данные, выданные по договору"],
+      "limitations": ["договор завершён 30.09.2026", "интерфейсы студентов и преподавателей не используются"],
+      "evidence_ids": ["E05", "E06"]
+    },
+    {
+      "id": "ACT-ADM",
+      "role": "Администратор портала",
+      "position": "internal",
+      "intent": "error",
+      "capabilities": ["admin_console", "backup_operator"],
+      "knowledge": ["конфигурация портала", "процедура выпуска обновлений", "порядок резервного копирования"],
+      "resources": ["консоль администрирования", "доступ к хранилищу копий"],
+      "limitations": ["рассматривается ошибка обслуживания, а не умысел", "действует по регламенту изменений"],
+      "evidence_ids": ["E08", "E09", "E11"]
+    }
+  ]
+}

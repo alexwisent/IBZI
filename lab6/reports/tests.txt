@@ -1,0 +1,155 @@
+ПРОТОКОЛ АВТОМАТИЧЕСКИХ ТЕСТОВ ThreatLab
+Запуск: python -m unittest discover -s tests -v
+
+ 1. test_13_verified_prevent  [OK]
+    случай:     проверенная профилактическая мера
+    вход:       S02 + C01 (verified, E02→false)
+    ожидание:   blocked
+    факт:       blocked
+ 2. test_14_planned_no_effect  [OK]
+    случай:     planned-мера без эффекта
+    вход:       S05 + C07 (planned)
+    ожидание:   ('confirmed', ['C07'])
+    факт:       ('confirmed', ['C07'])
+ 3. test_15_detect_not_block  [OK]
+    случай:     обнаружение без блокировки
+    вход:       S02 + C02 (detect)
+    ожидание:   ('confirmed', 'confirmed с обнаружением')
+    факт:       ('confirmed', 'confirmed с обнаружением')
+ 4. test_16_recover_not_block  [OK]
+    случай:     восстановление без блокировки
+    вход:       S04 + C06 (recover, E13, E14 = true)
+    ожидание:   ('confirmed', True)
+    факт:       ('confirmed', True)
+ 5. test_17_other_scenario  [OK]
+    случай:     мера другого сценария
+    вход:       S05 + C01 (мера для S02)
+    ожидание:   ('confirmed', False)
+    факт:       ('confirmed', False)
+ 6. test_18_conflict  [OK]
+    случай:     конфликт эффектов
+    вход:       C01: E02→false и C99: E02→true на S02/st2
+    ожидание:   ('confirmed', True)
+    факт:       ('confirmed', True)
+ 7. test_25_legitimate_function_preserved  [OK]
+    случай:     сохранение законной функции
+    вход:       C01 закрывает S02; L01 — студент читает свою запись
+    ожидание:   ('blocked', 'confirmed', [])
+    факт:       ('blocked', 'confirmed', [])
+ 8. test_26_demo_counts  [OK]
+    случай:     раскладка до/после мер
+    вход:       учебный набор «Орбита»
+    ожидание:   ({'confirmed': 4, 'unknown': 2, 'blocked': 2}, {'confirmed': 1, 'unknown': 2, 'blocked': 5})
+    факт:       ({'confirmed': 4, 'unknown': 2, 'blocked': 2}, {'confirmed': 1, 'unknown': 2, 'blocked': 5})
+ 9. test_27_recovery_unconfirmed  [OK]
+    случай:     восстановление без замера времени
+    вход:       E14 = null, C06 (recover)
+    ожидание:   False
+    факт:       False
+10. test_19_technical_source_without_person  [OK]
+    случай:     технический отказ без человека
+    вход:       S07, actor_id=null
+    ожидание:   ('TECHNICAL', [], 'blocked')
+    факт:       ('TECHNICAL', [], 'blocked')
+11. test_20_alternative_path  [OK]
+    случай:     альтернативный путь
+    вход:       C01 закрывает S02; E16 (мобильный API) = null
+    ожидание:   ('blocked', 'unknown')
+    факт:       ('blocked', 'unknown')
+12. test_21_inputs_unchanged  [OK]
+    случай:     неизменность исходных данных
+    вход:       build_model + analyse с overrides
+    ожидание:   True
+    факт:       True
+13. test_22_invalid_json  [OK]
+    случай:     неверный JSON
+    вход:       evidence.json = '{"conditions": ['
+    ожидание:   (True, 'evidence.json')
+    факт:       (True, 'evidence.json')
+14. test_23_repeatable  [OK]
+    случай:     повторяемость анализа
+    вход:       два запуска build_model на одних данных
+    ожидание:   True
+    факт:       True
+15. test_24_full_export_utf8  [OK]
+    случай:     полный экспорт UTF-8
+    вход:       export_all во временный каталог
+    ожидание:   (['actor_model.json', 'conflicts.txt', 'final_report.txt', 'remediation_plan.json', 'system_scope.txt', 'threat_model.json'], True, True)
+    факт:       (['actor_model.json', 'conflicts.txt', 'final_report.txt', 'remediation_plan.json', 'system_scope.txt', 'threat_model.json'], True, True)
+16. test_01_confirmed_path  [OK]
+    случай:     подтверждённый путь
+    вход:       browser; E1=true, E2=true
+    ожидание:   confirmed
+    факт:       confirmed
+17. test_02_false_condition  [OK]
+    случай:     ложное условие
+    вход:       E1=true, E2=false
+    ожидание:   ('blocked', 'st2')
+    факт:       ('blocked', 'st2')
+18. test_03_unknown_condition  [OK]
+    случай:     неизвестное условие
+    вход:       E1=null
+    ожидание:   unknown
+    факт:       unknown
+19. test_04_missing_start_capability  [OK]
+    случай:     недостаточная стартовая возможность
+    вход:       участник: browser; шаг требует teacher_account
+    ожидание:   blocked
+    факт:       blocked
+20. test_05_grant_by_previous_step  [OK]
+    случай:     выдача права следующим шагом
+    вход:       st1 выдаёт session, st2 требует session
+    ожидание:   ('confirmed', ['browser', 'session'])
+    факт:       ('confirmed', ['browser', 'session'])
+21. test_06_unknown_then_false  [OK]
+    случай:     неизвестный первый шаг, ложное условие второго
+    вход:       E1=null, E2=false
+    ожидание:   ('blocked', ['unknown', 'blocked'])
+    факт:       ('blocked', ['unknown', 'blocked'])
+22. test_00_clean_data_valid  [OK]
+    случай:     исходный набор без ошибок
+    вход:       data/*.json
+    ожидание:   []
+    факт:       []
+23. test_07_missing_field  [OK]
+    случай:     отсутствующее поле
+    вход:       у S01 удалено consequence
+    ожидание:   True
+    факт:       True
+24. test_08_duplicate_id  [OK]
+    случай:     дубликат id
+    вход:       второй профиль получил id первого
+    ожидание:   True
+    факт:       True
+25. test_09_missing_asset  [OK]
+    случай:     отсутствующий актив
+    вход:       S02.asset_id = A99
+    ожидание:   True
+    факт:       True
+26. test_10_unknown_condition  [OK]
+    случай:     неизвестное условие
+    вход:       в S02/st1 добавлено условие E99
+    ожидание:   True
+    факт:       True
+27. test_11_string_instead_of_bool  [OK]
+    случай:     строка вместо bool
+    вход:       E12.value = "false"
+    ожидание:   True
+    факт:       True
+28. test_11b_int_instead_of_bool  [OK]
+    случай:     число вместо bool
+    вход:       E12.value = 0
+    ожидание:   True
+    факт:       True
+29. test_12_empty_basis  [OK]
+    случай:     пустое основание факта
+    вход:       E01.basis = пробелы
+    ожидание:   True
+    факт:       True
+30. test_12b_error_text_format  [OK]
+    случай:     текст ошибок валидации
+    вход:       E01.basis пустое
+    ожидание:   (True, True)
+    факт:       (True, True)
+
+Всего тестов: 30; успешно: 30; неуспешно: 0
