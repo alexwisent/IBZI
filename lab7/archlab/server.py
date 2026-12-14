@@ -39,7 +39,7 @@ def _issues(error):
 # ---------------------------------------------------------------------------
 def meta():
     return {"types": list(catalog.types().values()), "zones": catalog.zones(), "geometry": layout.geometry(),
-            "categories": catalog.category_labels(), "kinds": KINDS, "kind_names": KIND_NAMES,
+            "categories": {"actor": "Участники", "network": "Сеть", "control": "Средства контроля", "service": "Сервисы", "data": "Данные и хранилища", "monitor": "Наблюдение", "external": "Внешние сервисы"}, "data_categories": catalog.category_labels(), "kinds": KINDS, "kind_names": KIND_NAMES,
             "transports": TRANSPORTS, "operations": OPERATIONS, "scopes": SCOPES,
             "rules": [{k: r.get(k) for k in ("id", "title", "requirement", "explanation", "limitation", "check", "source", "owner", "inputs")}
                       for r in catalog.rules_data()["rules"]],
