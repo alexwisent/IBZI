@@ -1,0 +1,1869 @@
+{
+ "version": "1.0",
+ "_comment": "Правило: условие по ответам → элементы/связи/права → объяснение, ограничение, проверка. Ключи компонентов превращаются в id G-<КЛЮЧ>. Элементы с полем when добавляются, только если условие истинно. Связь пропускается, если нет одного из её концов; элемент via — если такого средства в архитектуре нет. tls_termination '@tls' вычисляется из ответа tls_termination.",
+ "rules": [
+  {
+   "id": "R00",
+   "title": "Участники и их идентичности",
+   "principle": "least_privilege",
+   "when": {
+    "q": "user_groups",
+    "answered": true
+   },
+   "inputs": [
+    "user_groups",
+    "contractor_access"
+   ],
+   "requirement": "Каждая группа пользователей изображается отдельным внешним участником со своей идентичностью.",
+   "explanation": "Отдельные идентичности позволяют выдавать права по задачам и различать действия в журнале.",
+   "limitation": "Участник во внешней среде не контролируется: его устройство и канал считаются недоверенными.",
+   "check": "У каждого внешнего участника есть идентичность, и по ней выданы только нужные операции.",
+   "source": "Лекция, разделы 01 и 06",
+   "exclude_reason": "Группы пользователей ещё не указаны.",
+   "adds": {
+    "components": [
+     {
+      "key": "user",
+      "type": "external_user",
+      "zone": "internet",
+      "name": "Пользователь",
+      "when": {
+       "q": "user_groups",
+       "has_any": [
+        "visitors",
+        "customers"
+       ]
+      }
+     },
+     {
+      "key": "contractor",
+      "type": "contractor",
+      "zone": "internet",
+      "name": "Подрядчик",
+      "when": {
+       "q": "contractor_access",
+       "eq": true
+      }
+     }
+    ],
+    "identities": [
+     {
+      "key": "id_visitor",
+      "name": "Анонимный посетитель",
+      "kind": "user",
+      "component": "user",
+      "when": {
+       "q": "user_groups",
+       "has": "visitors"
+      }
+     },
+     {
+      "key": "id_customer",
+      "name": "Зарегистрированный пользователь",
+      "kind": "user",
+      "component": "user",
+      "when": {
+       "q": "user_groups",
+       "has": "customers"
+      }
+     }
+    ],
+    "permissions": [
+     {
+      "key": "p_visitor_content",
+      "identity": "id_visitor",
+      "operation": "read",
+      "object": "public_content",
+      "scope": "all",
+      "note": "Публичный контент доступен всем"
+     }
+    ]
+   },
+   "owner": "Владелец сервиса"
+  },
+  {
+   "id": "R01",
+   "title": "Контролируемая публичная точка входа",
+   "principle": "deny",
+   "when": {
+    "all": [
+     {
+      "q": "public_web",
+      "eq": true
+     },
+     {
+      "not": {
+       "q": "hosting",
+       "eq": "saas"
+      }
+     }
+    ]
+   },
+   "inputs": [
+    "public_web",
+    "hosting",
+    "dynamic_input"
+   ],
+   "requirement": "Публичный HTTP-вход проходит через внешний firewall с запретом по умолчанию и завершается на узле в DMZ.",
+   "explanation": "Из Internet разрешён только TCP 443 к веб-входу; все прочие входящие соединения запрещены. Захват веб-входа не даёт прямого доступа к данным.",
+   "limitation": "Firewall не видит содержимого разрешённого соединения на порту 443; веб-вход сохраняет все связи, разрешённые ему.",
+   "check": "Сканирование извне: открыт только 443 веб-входа; Internet → БД и Internet → SSH отклоняются.",
+   "source": "Лекция, разделы 02–04; NIST SP 800-41",
+   "exclude_reason": "Нет публичного веб-входа (или вся система — SaaS поставщика): входящие соединения из интернета не разрешаются.",
+   "adds": {
+    "components": [
+     {
+      "key": "fw_ext",
+      "type": "firewall",
+      "zone": "perimeter1",
+      "name": "Внешний firewall",
+      "props": {
+       "policy": "default deny",
+       "stateful": true
+      }
+     },
+     {
+      "key": "proxy",
+      "type": "reverse_proxy",
+      "zone": "dmz",
+      "name": "Веб-вход (reverse proxy)",
+      "when": {
+       "q": "dynamic_input",
+       "eq": true
+      }
+     }
+    ],
+    "identities": [
+     {
+      "key": "svc_proxy",
+      "name": "Сервисная идентичность веб-входа",
+      "kind": "service",
+      "component": "proxy",
+      "when": {
+       "q": "dynamic_input",
+       "eq": true
+      }
+     }
+    ],
+    "connections": [
+     {
+      "key": "c_user_proxy",
+      "src": "user",
+      "dst": "proxy",
+      "via": [
+       "ddos",
+       "fw_ext",
+       "waf"
+      ],
+      "transport": "tcp",
+      "protocol": "HTTPS",
+      "port": 443,
+      "purpose": "Публичные операции пользователя: каталог, вход, заказы, личные записи",
+      "kind": "user",
+      "data": [
+       "public_content",
+       "credentials",
+       "pii",
+       "payment",
+       "medical"
+      ],
+      "tls": true,
+      "tls_termination": "@tls",
+      "identity": "id_customer"
+     }
+    ]
+   },
+   "owner": "Сетевой администратор"
+  },
+  {
+   "id": "R02",
+   "title": "Внутренний периметр между DMZ и Internal",
+   "principle": "deny",
+   "when": {
+    "all": [
+     {
+      "q": "public_web",
+      "eq": true
+     },
+     {
+      "not": {
+       "q": "hosting",
+       "eq": "saas"
+      }
+     }
+    ]
+   },
+   "inputs": [
+    "public_web",
+    "hosting"
+   ],
+   "requirement": "Переход DMZ → Internal контролируется отдельными правилами: только конкретные пары «источник → сервис:порт».",
+   "explanation": "Внутренний firewall пропускает веб-вход только к API, а не «всё из DMZ»; захваченный узел DMZ не достигает БД, копий и bastion.",
+   "limitation": "Разрешённые связи остаются доступны захваченному узлу; правило не проверяет содержимое запросов.",
+   "check": "С веб-входа соединение к БД:5432 и bastion:22 отклоняется, к API:443 проходит.",
+   "source": "Лекция, раздел 02 (эксперимент «Радиус поражения»)",
+   "exclude_reason": "Нет публичной части в DMZ (или система целиком у поставщика SaaS): второй рубеж контроля не нужен.",
+   "adds": {
+    "components": [
+     {
+      "key": "fw_int",
+      "type": "firewall",
+      "zone": "perimeter2",
+      "name": "Внутренний firewall",
+      "props": {
+       "policy": "default deny",
+       "stateful": true
+      }
+     }
+    ]
+   },
+   "owner": "Сетевой администратор"
+  },
+  {
+   "id": "R03",
+   "title": "WAF для HTTP-запросов с пользовательским вводом",
+   "principle": "deny",
+   "when": {
+    "all": [
+     {
+      "q": "public_web",
+      "eq": true
+     },
+     {
+      "q": "dynamic_input",
+      "eq": true
+     }
+    ]
+   },
+   "inputs": [
+    "public_web",
+    "dynamic_input",
+    "tls_termination"
+   ],
+   "requirement": "Публичные HTTP-запросы с вводом проверяются WAF после завершения TLS.",
+   "explanation": "WAF блокирует известные шаблоны SQL-инъекций и XSS до приложения и сокращает число атак, дошедших до кода.",
+   "limitation": "WAF не знает владельца объекта и не заменяет параметризацию; возможны пропуски закодированных атак и ложные срабатывания.",
+   "check": "Запрос с ' OR 1=1 блокируется, законный поиск проходит; TLS завершается на WAF/веб-входе.",
+   "source": "Лекция, разделы 03 и 08; OWASP CRS",
+   "exclude_reason": "Сервер не обрабатывает пользовательский ввод (статические страницы): WAF нечего анализировать, а подмена содержимого предотвращается отдельным путём публикации.",
+   "adds": {
+    "components": [
+     {
+      "key": "waf",
+      "type": "waf",
+      "zone": "perimeter1",
+      "name": "WAF",
+      "props": {
+       "mode": "блокировка"
+      }
+     }
+    ]
+   },
+   "owner": "Ответственный за ИБ и администратор веб-входа"
+  },
+  {
+   "id": "R04",
+   "title": "Защита от перегрузки у провайдера",
+   "principle": "recovery",
+   "when": {
+    "all": [
+     {
+      "q": "public_web",
+      "eq": true
+     },
+     {
+      "q": "availability",
+      "eq": "critical"
+     }
+    ]
+   },
+   "inputs": [
+    "public_web",
+    "availability"
+   ],
+   "requirement": "Критичная доступность публичной части обеспечивается очисткой трафика у провайдера и лимитами на веб-входе.",
+   "explanation": "Объёмная атака отфильтровывается до внешнего канала, прикладная — ограничением частоты.",
+   "limitation": "При очень большой атаке доступность зависит от договора с провайдером; жёсткие лимиты задевают клиентов за общим NAT.",
+   "check": "Нагрузочный тест: законные запросы обслуживаются при превышении лимита отдельным источником.",
+   "source": "Лекция, раздел 03",
+   "exclude_reason": "Владелец допускает кратковременный простой: отдельная услуга очистки трафика не обоснована.",
+   "adds": {
+    "components": [
+     {
+      "key": "ddos",
+      "type": "anti_ddos",
+      "zone": "perimeter1",
+      "name": "Anti-DDoS (провайдер)"
+     }
+    ]
+   },
+   "owner": "Владелец сервиса (договор с провайдером Anti-DDoS)"
+  },
+  {
+   "id": "R05",
+   "title": "Приложение во внутреннем контуре с сервисной идентичностью",
+   "principle": "least_privilege",
+   "when": {
+    "q": "dynamic_input",
+    "eq": true
+   },
+   "inputs": [
+    "dynamic_input",
+    "public_ops"
+   ],
+   "requirement": "Бизнес-операции выполняет приложение в Internal под собственной сервисной идентичностью.",
+   "explanation": "Веб-вход передаёт операцию API по TLS; API проверяет сессию, токен и право на операцию.",
+   "limitation": "Ошибки кода приложения (инъекции, объектная авторизация) сегментацией не исправляются.",
+   "check": "Веб-вход → API:443 проходит с сервисной идентичностью; прямые вызовы API из Internet отклоняются.",
+   "source": "Лекция, разделы 04 и 06",
+   "exclude_reason": "Нет серверной обработки ввода: приложение не требуется.",
+   "adds": {
+    "components": [
+     {
+      "key": "app",
+      "type": "app_api",
+      "zone": "internal",
+      "subzone": "app",
+      "name": "Приложение / API",
+      "props": {
+       "parameterized_queries": true,
+       "authz_check": "владелец записи проверяется в каждом запросе"
+      }
+     }
+    ],
+    "identities": [
+     {
+      "key": "svc_app",
+      "name": "Сервисная идентичность приложения",
+      "kind": "service",
+      "component": "app"
+     }
+    ],
+    "connections": [
+     {
+      "key": "c_proxy_app",
+      "src": "proxy",
+      "dst": "app",
+      "via": [
+       "fw_int",
+       "ips"
+      ],
+      "transport": "tcp",
+      "protocol": "HTTPS",
+      "port": 443,
+      "purpose": "Передача операции пользователя приложению",
+      "kind": "service",
+      "data": [
+       "credentials",
+       "pii",
+       "payment",
+       "medical"
+      ],
+      "tls": true,
+      "tls_termination": "app",
+      "identity": "svc_proxy"
+     }
+    ]
+   },
+   "owner": "Ведущий разработчик"
+  },
+  {
+   "id": "R06",
+   "title": "База данных в Internal, доступ только роли приложения",
+   "principle": "least_privilege",
+   "when": {
+    "q": "has_db",
+    "eq": true
+   },
+   "inputs": [
+    "has_db",
+    "data_categories"
+   ],
+   "requirement": "БД размещается в подзоне данных и принимает соединения только от приложения его ограниченной ролью.",
+   "explanation": "Internet → БД запрещено; роль приложения читает и пишет только свои таблицы, без прав на схему, удаление всей базы и копии.",
+   "limitation": "Данные, доступные роли приложения, остаются под угрозой при ошибке кода, даже если роль ограничена.",
+   "check": "Internet → БД:5432 отклоняется; приложение → БД:5432 проходит; роль приложения не может DROP и чтение таблиц других сервисов.",
+   "source": "Лекция, разделы 02, 04, 06 и 08",
+   "exclude_reason": "Ресурс не хранит изменяемых записей в собственной БД.",
+   "adds": {
+    "components": [
+     {
+      "key": "db",
+      "type": "database",
+      "zone": "internal",
+      "subzone": "data",
+      "name": "База данных"
+     }
+    ],
+    "connections": [
+     {
+      "key": "c_app_db",
+      "src": "app",
+      "dst": "db",
+      "via": [],
+      "transport": "tcp",
+      "protocol": "PostgreSQL",
+      "port": 5432,
+      "purpose": "Чтение и запись таблиц приложения параметризованными запросами",
+      "kind": "data",
+      "data": [
+       "credentials",
+       "pii",
+       "payment",
+       "medical"
+      ],
+      "tls": true,
+      "tls_termination": "db",
+      "identity": "svc_app"
+     }
+    ],
+    "permissions": [
+     {
+      "key": "p_app_db",
+      "identity": "svc_app",
+      "operation": "read_write",
+      "object": "db",
+      "scope": "app_tables",
+      "note": "Без прав на схему, удаление всей БД и копии"
+     }
+    ],
+    "flows": [
+     {
+      "key": "f_record",
+      "name": "Запись пользователя: браузер → БД",
+      "data": [
+       "pii",
+       "medical",
+       "payment"
+      ],
+      "path": [
+       "c_user_proxy",
+       "c_proxy_app",
+       "c_app_db"
+      ],
+      "purpose": "Оформление заказа / записи и просмотр своих данных",
+      "protection": "TLS на каждом участке, проверка владельца, параметризованный SQL, маскирование в журналах"
+     }
+    ]
+   },
+   "owner": "Администратор БД"
+  },
+  {
+   "id": "R07",
+   "title": "Объектная авторизация: только свои записи",
+   "principle": "data_protection",
+   "when": {
+    "q": "object_ownership",
+    "eq": true
+   },
+   "inputs": [
+    "object_ownership",
+    "public_ops"
+   ],
+   "assume_if_unknown": true,
+   "requirement": "Операции с записями выполняются только над записями, принадлежащими пользователю (scope = own).",
+   "explanation": "Приложение сверяет владельца записи с идентичностью из сессии на каждой операции; чужая запись отклоняется даже через разрешённый API.",
+   "limitation": "Защищает от чтения чужих записей, но не от действий захваченной учётной записи владельца над её собственными данными.",
+   "check": "Запрос своей записи → 200, чужой → 403 (сценарий S09).",
+   "source": "Лекция, разделы 04 и 06",
+   "exclude_reason": "Пользователи не работают с личными записями.",
+   "adds": {
+    "permissions": [
+     {
+      "key": "p_customer_own",
+      "identity": "id_customer",
+      "operation": "read_write",
+      "object": "db",
+      "scope": "own",
+      "note": "Проверка владельца записи в приложении"
+     }
+    ]
+   },
+   "owner": "Ведущий разработчик"
+  },
+  {
+   "id": "R08",
+   "title": "Отдельный административный вход через VPN",
+   "principle": "admin_separation",
+   "when": {
+    "fact": "remote_admin_any"
+   },
+   "inputs": [
+    "remote_admin",
+    "admin_source",
+    "browser_admin_filter",
+    "vpn_auth"
+   ],
+   "assume_if_unknown": true,
+   "requirement": "Удалённое администрирование идёт по отдельному каналу: VPN-шлюз в DMZ, из туннеля доступны только административные цели.",
+   "explanation": "Админ-интерфейсы не публикуются в интернет; после входа в туннель разрешены только bastion или админ-панель, а не вся сеть.",
+   "limitation": "VPN защищает канал, но не устройство администратора; заражённый ноутбук пользуется тем же туннелем.",
+   "check": "Админ-панель и SSH недоступны из Internet; из VPN доступен только перечень административных целей.",
+   "source": "Лекция, разделы 02–03; NIST SP 800-77",
+   "exclude_reason": "Удалённого администрирования нет: управляемый вход извне не нужен.",
+   "adds": {
+    "components": [
+     {
+      "key": "admin",
+      "type": "admin_user",
+      "zone": "internet",
+      "name": "Администратор"
+     },
+     {
+      "key": "vpn",
+      "type": "vpn",
+      "zone": "dmz",
+      "name": "VPN-шлюз",
+      "props": {
+       "audit_log": true,
+       "routes": "только административные цели"
+      }
+     }
+    ],
+    "identities": [
+     {
+      "key": "id_admin",
+      "name": "Персональная учётная запись администратора",
+      "kind": "admin",
+      "component": "admin",
+      "mfa": true
+     }
+    ],
+    "connections": [
+     {
+      "key": "c_admin_vpn",
+      "src": "admin",
+      "dst": "vpn",
+      "via": [
+       "fw_ext"
+      ],
+      "transport": "udp",
+      "protocol": "IPsec/IKEv2",
+      "port": 4500,
+      "purpose": "Административный туннель с MFA",
+      "kind": "admin",
+      "data": [
+       "credentials"
+      ],
+      "tls": true,
+      "tls_termination": "vpn",
+      "identity": "id_admin"
+     }
+    ]
+   },
+   "owner": "Сетевой администратор"
+  },
+  {
+   "id": "R09",
+   "title": "MFA для административных и сервисных входов извне",
+   "principle": "admin_separation",
+   "when": {
+    "fact": "remote_admin_any"
+   },
+   "inputs": [
+    "admin_mfa",
+    "remote_admin",
+    "vpn_auth"
+   ],
+   "assume_if_unknown": true,
+   "requirement": "Вход администраторов и подрядчиков требует нескольких независимых факторов.",
+   "explanation": "Украденного пароля недостаточно для входа в административный канал.",
+   "limitation": "MFA не защищает от действий на уже заражённом устройстве во время сессии и не исправляет ошибки авторизации приложения.",
+   "check": "Вход в VPN/bastion только паролем отклоняется; журнал входов содержит второй фактор.",
+   "source": "Лекция, раздел 12 (кейс «Личный блог»); NIST SP 800-207",
+   "exclude_reason": "Удалённого административного входа нет.",
+   "adds": {
+    "settings": [
+     "MFA обязательна для персональных административных учётных записей"
+    ]
+   },
+   "owner": "Ответственный за ИБ"
+  },
+  {
+   "id": "R10",
+   "title": "Bastion для администрирования серверов и БД",
+   "principle": "admin_separation",
+   "when": {
+    "all": [
+     {
+      "fact": "remote_admin_any"
+     },
+     {
+      "q": "admin_targets",
+      "has_any": [
+       "servers",
+       "database"
+      ]
+     }
+    ]
+   },
+   "inputs": [
+    "admin_targets",
+    "remote_admin"
+   ],
+   "assume_if_unknown": true,
+   "requirement": "SSH к серверам и административный доступ к БД возможны только с bastion, с записью сессий.",
+   "explanation": "Bastion даёт доступ к конкретным целям по персональной учётной записи и журналирует команды; прямой SSH из VPN и Internet запрещён.",
+   "limitation": "Захват bastion даёт доступ ко всем административным целям — нужен минимум ПО и короткоживущие учётные данные; нужен резервный путь управления.",
+   "check": "SSH к серверу приложения из VPN напрямую отклоняется, через bastion проходит; сессия есть в журнале.",
+   "source": "Лекция, разделы 03–04 (эксперимент «Контракт соединения»)",
+   "exclude_reason": "Удалённо администрируется только содержимое через админ-панель — доступа к ОС и БД извне нет.",
+   "adds": {
+    "components": [
+     {
+      "key": "bastion",
+      "type": "bastion",
+      "zone": "internal",
+      "subzone": "mgmt",
+      "name": "Bastion",
+      "props": {
+       "session_recording": true,
+       "audit_log": true
+      }
+     }
+    ],
+    "connections": [
+     {
+      "key": "c_vpn_bastion",
+      "src": "vpn",
+      "dst": "bastion",
+      "via": [
+       "fw_int"
+      ],
+      "transport": "tcp",
+      "protocol": "SSH",
+      "port": 22,
+      "purpose": "Вход администратора на bastion",
+      "kind": "admin",
+      "data": [
+       "credentials"
+      ],
+      "tls": true,
+      "tls_termination": "bastion",
+      "identity": "id_admin"
+     },
+     {
+      "key": "c_bastion_app",
+      "src": "bastion",
+      "dst": "app",
+      "via": [],
+      "transport": "tcp",
+      "protocol": "SSH",
+      "port": 22,
+      "purpose": "Администрирование ОС сервера приложения",
+      "kind": "admin",
+      "data": [
+       "config"
+      ],
+      "tls": true,
+      "tls_termination": "app",
+      "identity": "id_admin",
+      "when": {
+       "q": "admin_targets",
+       "has": "servers"
+      }
+     },
+     {
+      "key": "c_bastion_db",
+      "src": "bastion",
+      "dst": "db",
+      "via": [],
+      "transport": "tcp",
+      "protocol": "PostgreSQL",
+      "port": 5432,
+      "purpose": "Административные операции с БД (персональная роль DBA)",
+      "kind": "admin",
+      "data": [
+       "pii",
+       "medical",
+       "payment"
+      ],
+      "tls": true,
+      "tls_termination": "db",
+      "identity": "id_admin",
+      "when": {
+       "q": "admin_targets",
+       "has": "database"
+      }
+     }
+    ],
+    "permissions": [
+     {
+      "key": "p_admin_db",
+      "identity": "id_admin",
+      "operation": "admin",
+      "object": "db",
+      "scope": "all",
+      "note": "Только через bastion, сессия записывается",
+      "when": {
+       "q": "admin_targets",
+       "has": "database"
+      }
+     },
+     {
+      "key": "p_admin_app",
+      "identity": "id_admin",
+      "operation": "admin",
+      "object": "app",
+      "scope": "all",
+      "note": "Только через bastion",
+      "when": {
+       "q": "admin_targets",
+       "has": "servers"
+      }
+     }
+    ]
+   },
+   "owner": "Системный администратор"
+  },
+  {
+   "id": "R11",
+   "title": "Доступ подрядчика: срок, конкретные цели, отзыв",
+   "principle": "admin_separation",
+   "when": {
+    "q": "contractor_access",
+    "eq": true
+   },
+   "inputs": [
+    "contractor_access",
+    "contractor_term"
+   ],
+   "requirement": "Подрядчик входит через VPN и bastion с MFA по персональной учётной записи, только к нужным системам и на срок договора.",
+   "explanation": "Срок действия и процедура отзыва (включая токены и ключи) прекращают доступ после окончания договора.",
+   "limitation": "В пределах выданных целей подрядчик действует как администратор; контроль — по записи сессий.",
+   "check": "После даты окончания договора вход подрядчика отклоняется; учётной записи нет в списке активных.",
+   "source": "Лекция, раздел 06",
+   "exclude_reason": "Доступ подрядчику не нужен.",
+   "adds": {
+    "components": [
+     {
+      "key": "contractor",
+      "type": "contractor",
+      "zone": "internet",
+      "name": "Подрядчик"
+     },
+     {
+      "key": "vpn",
+      "type": "vpn",
+      "zone": "dmz",
+      "name": "VPN-шлюз",
+      "props": {
+       "audit_log": true,
+       "routes": "только административные цели"
+      }
+     },
+     {
+      "key": "bastion",
+      "type": "bastion",
+      "zone": "internal",
+      "subzone": "mgmt",
+      "name": "Bastion",
+      "props": {
+       "session_recording": true,
+       "audit_log": true
+      }
+     }
+    ],
+    "identities": [
+     {
+      "key": "id_contractor",
+      "name": "Персональная учётная запись подрядчика (со сроком)",
+      "kind": "contractor",
+      "component": "contractor",
+      "mfa": true,
+      "expires": "дата окончания договора"
+     }
+    ],
+    "connections": [
+     {
+      "key": "c_contractor_vpn",
+      "src": "contractor",
+      "dst": "vpn",
+      "via": [
+       "fw_ext"
+      ],
+      "transport": "udp",
+      "protocol": "IPsec/IKEv2",
+      "port": 4500,
+      "purpose": "Туннель подрядчика с MFA на срок договора",
+      "kind": "admin",
+      "data": [
+       "credentials"
+      ],
+      "tls": true,
+      "tls_termination": "vpn",
+      "identity": "id_contractor"
+     },
+     {
+      "key": "c_vpn_bastion",
+      "src": "vpn",
+      "dst": "bastion",
+      "via": [
+       "fw_int"
+      ],
+      "transport": "tcp",
+      "protocol": "SSH",
+      "port": 22,
+      "purpose": "Вход на bastion",
+      "kind": "admin",
+      "data": [
+       "credentials"
+      ],
+      "tls": true,
+      "tls_termination": "bastion",
+      "identity": "id_contractor"
+     }
+    ],
+    "permissions": [
+     {
+      "key": "p_contractor_app",
+      "identity": "id_contractor",
+      "operation": "admin",
+      "object": "app",
+      "scope": "all",
+      "note": "Только сервер приложения, до окончания договора"
+     }
+    ]
+   },
+   "owner": "Владелец сервиса и ответственный за ИБ"
+  },
+  {
+   "id": "R12",
+   "title": "Хранилище секретов для ключей интеграций",
+   "principle": "data_protection",
+   "when": {
+    "all": [
+     {
+      "fact": "has_integrations"
+     },
+     {
+      "q": "dynamic_input",
+      "eq": true
+     }
+    ]
+   },
+   "inputs": [
+    "integrations",
+    "payment_secret"
+   ],
+   "requirement": "Извлекаемые ключи интеграций хранятся в хранилище секретов и выдаются только сервисной идентичности приложения.",
+   "explanation": "Ключ не лежит в коде и конфигурационных файлах; обращения журналируются, ключ ротируется.",
+   "limitation": "Приложение, которому выдан ключ, может им воспользоваться: захват приложения даёт возможность операций от его имени.",
+   "check": "Поиск секретов в репозитории ничего не находит; ключ читает только svc_app, обращения видны в журнале.",
+   "source": "Лекция, разделы 05 и 09; OWASP Secrets Management",
+   "exclude_reason": "Нет внешних интеграций с ключами, которые приложению нужно извлекать.",
+   "adds": {
+    "components": [
+     {
+      "key": "vault",
+      "type": "secrets_vault",
+      "zone": "internal",
+      "subzone": "mgmt",
+      "name": "Хранилище секретов"
+     }
+    ],
+    "connections": [
+     {
+      "key": "c_app_vault",
+      "src": "app",
+      "dst": "vault",
+      "via": [],
+      "transport": "tcp",
+      "protocol": "HTTPS",
+      "port": 8200,
+      "purpose": "Получение ключа интеграции",
+      "kind": "service",
+      "data": [
+       "secrets"
+      ],
+      "tls": true,
+      "tls_termination": "vault",
+      "identity": "svc_app"
+     }
+    ],
+    "permissions": [
+     {
+      "key": "p_app_vault",
+      "identity": "svc_app",
+      "operation": "read",
+      "object": "vault",
+      "scope": "own",
+      "note": "Только свои ключи интеграций"
+     }
+    ]
+   },
+   "owner": "Ведущий разработчик и ответственный за ИБ"
+  },
+  {
+   "id": "R13",
+   "title": "Внешний платёжный шлюз с токенизацией и callback",
+   "principle": "data_protection",
+   "when": {
+    "q": "payment_mode",
+    "eq": "gateway_token"
+   },
+   "inputs": [
+    "payment_mode",
+    "integrations"
+   ],
+   "requirement": "Платёж выполняет внешний шлюз; сервис хранит только токен и статус. Callback шлюза — отдельное входящее соединение с обоснованием.",
+   "explanation": "Данные карт не попадают в систему; уведомление о статусе проходит тот же контролируемый вход, что и пользователи.",
+   "limitation": "Утечка ключа интеграции позволяет выполнять операции от имени магазина; доступность оплаты зависит от поставщика.",
+   "check": "В БД нет номеров карт; callback с неверной подписью отклоняется.",
+   "source": "Лекция, разделы 04–05",
+   "exclude_reason": "Сервис не принимает платежи через внешний шлюз.",
+   "adds": {
+    "components": [
+     {
+      "key": "pay",
+      "type": "payment_gateway",
+      "zone": "internet",
+      "name": "Платёжный шлюз",
+      "managed_by": "provider"
+     }
+    ],
+    "connections": [
+     {
+      "key": "c_app_pay",
+      "src": "app",
+      "dst": "pay",
+      "via": [
+       "fw_ext"
+      ],
+      "transport": "tcp",
+      "protocol": "HTTPS",
+      "port": 443,
+      "purpose": "Создание платежа (исходящая связь только к адресу шлюза)",
+      "kind": "service",
+      "data": [
+       "payment"
+      ],
+      "tls": true,
+      "tls_termination": "pay",
+      "identity": "svc_app"
+     },
+     {
+      "key": "c_pay_callback",
+      "src": "pay",
+      "dst": "proxy",
+      "via": [
+       "ddos",
+       "fw_ext",
+       "waf"
+      ],
+      "transport": "tcp",
+      "protocol": "HTTPS",
+      "port": 443,
+      "purpose": "Callback о статусе оплаты — новое входящее соединение, подпись уведомления проверяется",
+      "kind": "callback",
+      "data": [
+       "payment"
+      ],
+      "tls": true,
+      "tls_termination": "@tls",
+      "identity": "id_gateway"
+     }
+    ],
+    "identities": [
+     {
+      "key": "id_gateway",
+      "name": "Платёжный шлюз (подпись уведомлений)",
+      "kind": "service",
+      "component": "pay"
+     }
+    ]
+   },
+   "owner": "Ведущий разработчик"
+  },
+  {
+   "id": "R14",
+   "title": "Карантин и изолированная обработка загружаемых файлов",
+   "principle": "least_privilege",
+   "when": {
+    "q": "file_upload",
+    "eq": true
+   },
+   "inputs": [
+    "file_upload",
+    "upload_processing",
+    "processor_rights"
+   ],
+   "requirement": "Загруженный файл попадает в карантин; обработчик изолирован и не имеет доступа к БД, секретам и интернету.",
+   "explanation": "Тип определяется по содержимому, размер ограничен; публикуется только проверенный результат под новым именем.",
+   "limitation": "Уязвимость парсера всё равно даёт атакующему права обработчика — их ограничивают карантином и публичным хранилищем.",
+   "check": "Файл .jpg со скриптом внутри отклоняется; из обработчика соединение к БД и в интернет отклоняется.",
+   "source": "Лекция, разделы 05 и 12; OWASP File Upload",
+   "exclude_reason": "Файлы не загружаются: карантин и обработчик не нужны.",
+   "adds": {
+    "components": [
+     {
+      "key": "files_q",
+      "type": "file_storage",
+      "zone": "internal",
+      "subzone": "data",
+      "name": "Карантин загрузок"
+     },
+     {
+      "key": "files_pub",
+      "type": "file_storage",
+      "zone": "internal",
+      "subzone": "data",
+      "name": "Проверенные файлы"
+     },
+     {
+      "key": "proc",
+      "type": "file_processor",
+      "zone": "internal",
+      "subzone": "app",
+      "name": "Обработчик файлов",
+      "props": {
+       "egress": "нет"
+      },
+      "when": {
+       "q": "upload_processing",
+       "eq": "process"
+      }
+     }
+    ],
+    "identities": [
+     {
+      "key": "svc_proc",
+      "name": "Сервисная идентичность обработчика",
+      "kind": "service",
+      "component": "proc",
+      "when": {
+       "q": "upload_processing",
+       "eq": "process"
+      }
+     }
+    ],
+    "connections": [
+     {
+      "key": "c_app_filesq",
+      "src": "app",
+      "dst": "files_q",
+      "via": [],
+      "transport": "tcp",
+      "protocol": "HTTPS",
+      "port": 443,
+      "purpose": "Запись загруженного файла в карантин",
+      "kind": "data",
+      "data": [
+       "content"
+      ],
+      "tls": true,
+      "tls_termination": "files_q",
+      "identity": "svc_app"
+     },
+     {
+      "key": "c_proc_filesq",
+      "src": "proc",
+      "dst": "files_q",
+      "via": [],
+      "transport": "tcp",
+      "protocol": "HTTPS",
+      "port": 443,
+      "purpose": "Чтение файла из карантина для проверки",
+      "kind": "data",
+      "data": [
+       "content"
+      ],
+      "tls": true,
+      "tls_termination": "files_q",
+      "identity": "svc_proc"
+     },
+     {
+      "key": "c_proc_filespub",
+      "src": "proc",
+      "dst": "files_pub",
+      "via": [],
+      "transport": "tcp",
+      "protocol": "HTTPS",
+      "port": 443,
+      "purpose": "Публикация проверенного результата",
+      "kind": "data",
+      "data": [
+       "content"
+      ],
+      "tls": true,
+      "tls_termination": "files_pub",
+      "identity": "svc_proc"
+     }
+    ],
+    "permissions": [
+     {
+      "key": "p_proc_q",
+      "identity": "svc_proc",
+      "operation": "read",
+      "object": "files_q",
+      "scope": "all",
+      "note": "Только карантин"
+     },
+     {
+      "key": "p_proc_pub",
+      "identity": "svc_proc",
+      "operation": "write",
+      "object": "files_pub",
+      "scope": "all",
+      "note": "Только публикация результата"
+     }
+    ]
+   },
+   "owner": "Ведущий разработчик"
+  },
+  {
+   "id": "R15",
+   "title": "Централизованный журнал и корреляция (SIEM)",
+   "principle": "observability",
+   "when": {
+    "any": [
+     {
+      "q": "central_logs",
+      "eq": true
+     },
+     {
+      "all": [
+       {
+        "fact": "sensitive"
+       },
+       {
+        "fact": "remote_admin_any"
+       },
+       {
+        "q": "logs_viewers",
+        "eq": "security"
+       }
+      ]
+     }
+    ]
+   },
+   "inputs": [
+    "central_logs",
+    "logs_viewers",
+    "data_categories"
+   ],
+   "requirement": "Журналы веб-входа, приложения, административного пути и БД передаются в SIEM по отдельному каналу; для правил корреляции назначена реакция.",
+   "explanation": "События связываются по времени, идентичности и correlation_id; значимые административные операции проверяемы.",
+   "limitation": "Оповещение без реакции не блокирует атаку; источник, не подключённый к SIEM, — слепая зона; пароли и токены в журнал не пишутся.",
+   "check": "Тестовая серия «вход сервисной учётной записи + чтение чужой таблицы» вызывает оповещение и назначенную реакцию.",
+   "source": "Лекция, разделы 03 и 09; NIST SP 800-92",
+   "exclude_reason": "Журналы регулярно никто не анализирует централизованно: SIEM без ответственного за реакцию не даёт эффекта; ведутся локальные журналы.",
+   "adds": {
+    "components": [
+     {
+      "key": "siem",
+      "type": "siem",
+      "zone": "internal",
+      "subzone": "mgmt",
+      "name": "SIEM"
+     }
+    ],
+    "connections": [
+     {
+      "key": "l_proxy",
+      "src": "proxy",
+      "dst": "siem",
+      "via": [
+       "fw_int"
+      ],
+      "transport": "tcp",
+      "protocol": "Syslog/TLS",
+      "port": 6514,
+      "purpose": "Журнал веб-входа",
+      "kind": "log",
+      "data": [
+       "logs"
+      ],
+      "tls": true,
+      "tls_termination": "siem",
+      "identity": "svc_proxy"
+     },
+     {
+      "key": "l_app",
+      "src": "app",
+      "dst": "siem",
+      "via": [],
+      "transport": "tcp",
+      "protocol": "Syslog/TLS",
+      "port": 6514,
+      "purpose": "Журнал операций приложения (без паролей и токенов)",
+      "kind": "log",
+      "data": [
+       "logs"
+      ],
+      "tls": true,
+      "tls_termination": "siem",
+      "identity": "svc_app"
+     },
+     {
+      "key": "l_vpn",
+      "src": "vpn",
+      "dst": "siem",
+      "via": [
+       "fw_int"
+      ],
+      "transport": "tcp",
+      "protocol": "Syslog/TLS",
+      "port": 6514,
+      "purpose": "Журнал входов в VPN",
+      "kind": "log",
+      "data": [
+       "logs"
+      ],
+      "tls": true,
+      "tls_termination": "siem"
+     },
+     {
+      "key": "l_bastion",
+      "src": "bastion",
+      "dst": "siem",
+      "via": [],
+      "transport": "tcp",
+      "protocol": "Syslog/TLS",
+      "port": 6514,
+      "purpose": "Журнал административных сессий",
+      "kind": "log",
+      "data": [
+       "logs"
+      ],
+      "tls": true,
+      "tls_termination": "siem"
+     },
+     {
+      "key": "l_db",
+      "src": "db",
+      "dst": "siem",
+      "via": [],
+      "transport": "tcp",
+      "protocol": "Syslog/TLS",
+      "port": 6514,
+      "purpose": "Аудит административных операций БД",
+      "kind": "log",
+      "data": [
+       "logs"
+      ],
+      "tls": true,
+      "tls_termination": "siem"
+     },
+     {
+      "key": "l_panel",
+      "src": "admin_panel",
+      "dst": "siem",
+      "via": [],
+      "transport": "tcp",
+      "protocol": "Syslog/TLS",
+      "port": 6514,
+      "purpose": "Журнал действий в админ-панели",
+      "kind": "log",
+      "data": [
+       "logs"
+      ],
+      "tls": true,
+      "tls_termination": "siem"
+     }
+    ]
+   },
+   "owner": "Ответственный за ИБ (мониторинг)"
+  },
+  {
+   "id": "R16",
+   "title": "IDS — наблюдение за переходом в Internal",
+   "principle": "observability",
+   "when": {
+    "all": [
+     {
+      "q": "public_web",
+      "eq": true
+     },
+     {
+      "fact": "sensitive"
+     },
+     {
+      "q": "central_logs",
+      "eq": true
+     }
+    ]
+   },
+   "inputs": [
+    "public_web",
+    "data_categories",
+    "central_logs"
+   ],
+   "requirement": "Сенсор IDS получает копию трафика на переходе DMZ → Internal и передаёт оповещения в SIEM.",
+   "explanation": "IDS наблюдает, а не стоит на пути: обнаруживает признаки атаки на сегменте с чувствительными данными.",
+   "limitation": "Не блокирует; в TLS видит только метаданные; East–West внутри Internal мимо сенсора не проходит.",
+   "check": "Тестовая сигнатура на сегменте порождает событие в SIEM.",
+   "source": "Лекция, раздел 03; NIST SP 800-94",
+   "exclude_reason": "Нет чувствительных данных за публичным входом или нет SIEM, куда передавать оповещения.",
+   "adds": {
+    "components": [
+     {
+      "key": "ids",
+      "type": "ids",
+      "zone": "perimeter2",
+      "name": "IDS (сенсор)",
+      "props": {
+       "observes": [
+        "c_proxy_app"
+       ],
+       "source": "SPAN-порт на внутреннем периметре"
+      }
+     }
+    ],
+    "connections": [
+     {
+      "key": "e_ids",
+      "src": "ids",
+      "dst": "siem",
+      "via": [],
+      "transport": "tcp",
+      "protocol": "Syslog/TLS",
+      "port": 6514,
+      "purpose": "Оповещения IDS",
+      "kind": "event",
+      "data": [
+       "logs"
+      ],
+      "tls": true,
+      "tls_termination": "siem"
+     }
+    ]
+   },
+   "owner": "Ответственный за ИБ (мониторинг)"
+  },
+  {
+   "id": "R17",
+   "title": "IPS на пути к внутреннему контуру с выбранным поведением при отказе",
+   "principle": "deny",
+   "when": {
+    "q": "ips_blocking",
+    "in": [
+     "fail_open",
+     "fail_closed"
+    ]
+   },
+   "inputs": [
+    "ips_blocking"
+   ],
+   "requirement": "IPS включается в разрыв перед Internal; поведение при отказе задано владельцем.",
+   "explanation": "Атака по сигнатуре блокируется на пути к приложению; при отказе устройства действует выбранный режим.",
+   "limitation": "Ложное срабатывание прерывает законную операцию; без резервирования IPS — точка отказа.",
+   "check": "Тестовая атака блокируется; при выключении IPS трафик ведёт себя согласно fail-open/fail-closed.",
+   "source": "Лекция, раздел 03; NIST SP 800-94",
+   "exclude_reason": "Владелец выбрал только обнаружение: автоматическая блокировка рискует прервать законные операции (например, оформление заказа).",
+   "adds": {
+    "components": [
+     {
+      "key": "ips",
+      "type": "ips",
+      "zone": "perimeter2",
+      "name": "IPS",
+      "props": {
+       "fail_mode": "@ips_blocking"
+      }
+     }
+    ]
+   },
+   "owner": "Ответственный за ИБ и сетевой администратор"
+  },
+  {
+   "id": "R18",
+   "title": "Независимые копии с изолированным управлением",
+   "principle": "recovery",
+   "when": {
+    "q": "backups",
+    "eq": true
+   },
+   "inputs": [
+    "backups",
+    "backup_admin",
+    "restore_tested",
+    "rpo_minutes",
+    "rto_minutes"
+   ],
+   "requirement": "Копии снимает контур копий (инициирует сам), удаление копий — только отдельной ролью; восстановление проверяется репетицией.",
+   "explanation": "Захват БД или учётной записи администратора данных не позволяет удалить копии; RPO/RTO подтверждаются измерением.",
+   "limitation": "Копия содержит все данные источника и требует такой же защиты; без репетиции соответствие RTO неизвестно.",
+   "check": "Учётная запись администратора данных не может удалить копию; пробное восстановление в отдельной среде укладывается в RTO.",
+   "source": "Лекция, блок «Последствия и восстановление», раздел 09; NIST SP 800-34",
+   "exclude_reason": "Копии не делаются — это не исключение по ненадобности, а риск: см. замечания.",
+   "adds": {
+    "components": [
+     {
+      "key": "backup",
+      "type": "backup_storage",
+      "zone": "internal",
+      "subzone": "data",
+      "name": "Резервные копии",
+      "props": {
+       "retention": "неизменяемое удержание"
+      }
+     }
+    ],
+    "identities": [
+     {
+      "key": "svc_backup",
+      "name": "Сервисная идентичность контура копий",
+      "kind": "service",
+      "component": "backup"
+     },
+     {
+      "key": "id_backup_admin",
+      "name": "Отдельная учётная запись администратора копий",
+      "kind": "admin",
+      "component": "backup",
+      "mfa": true
+     }
+    ],
+    "connections": [
+     {
+      "key": "b_db",
+      "src": "backup",
+      "dst": "db",
+      "via": [],
+      "transport": "tcp",
+      "protocol": "PostgreSQL",
+      "port": 5432,
+      "purpose": "Снятие копии БД (соединение инициирует контур копий)",
+      "kind": "backup",
+      "data": [
+       "pii",
+       "medical",
+       "payment",
+       "backups"
+      ],
+      "tls": true,
+      "tls_termination": "db",
+      "identity": "svc_backup"
+     },
+     {
+      "key": "b_web",
+      "src": "backup",
+      "dst": "web",
+      "via": [
+       "fw_int"
+      ],
+      "transport": "tcp",
+      "protocol": "SFTP",
+      "port": 22,
+      "purpose": "Копия содержимого сайта",
+      "kind": "backup",
+      "data": [
+       "public_content",
+       "backups"
+      ],
+      "tls": true,
+      "tls_termination": "web",
+      "identity": "svc_backup"
+     }
+    ],
+    "permissions": [
+     {
+      "key": "p_backup_read",
+      "identity": "svc_backup",
+      "operation": "read",
+      "object": "db",
+      "scope": "all",
+      "note": "Только чтение для копирования"
+     },
+     {
+      "key": "p_backup_delete",
+      "identity": "id_backup_admin",
+      "operation": "delete",
+      "object": "backup",
+      "scope": "all",
+      "note": "Удаление копий только отдельной ролью с MFA"
+     }
+    ]
+   },
+   "owner": "Администратор резервного копирования"
+  },
+  {
+   "id": "R19",
+   "title": "Исходящие связи только к интеграциям",
+   "principle": "deny",
+   "when": {
+    "fact": "has_integrations"
+   },
+   "inputs": [
+    "integrations",
+    "egress_limited"
+   ],
+   "requirement": "Исходящие соединения разрешены только к адресам нужных интеграций; остальной выход в интернет запрещён.",
+   "explanation": "Захваченный компонент не может выгрузить данные на произвольный сервер.",
+   "limitation": "Разрешённая интеграция сама остаётся каналом передачи данных в пределах её назначения.",
+   "check": "Из приложения соединение к произвольному адресу в интернете отклоняется, к адресу интеграции проходит.",
+   "source": "Лекция, раздел 04 (Default deny)",
+   "exclude_reason": "Внешних интеграций нет: исходящие соединения приложению не нужны.",
+   "adds": {
+    "components": [
+     {
+      "key": "mail",
+      "type": "email_service",
+      "zone": "internet",
+      "name": "Почтовый сервис",
+      "managed_by": "provider",
+      "when": {
+       "q": "integrations",
+       "has": "email"
+      }
+     }
+    ],
+    "connections": [
+     {
+      "key": "c_app_mail",
+      "src": "app",
+      "dst": "mail",
+      "via": [
+       "fw_ext"
+      ],
+      "transport": "tcp",
+      "protocol": "SMTP submission",
+      "port": 587,
+      "purpose": "Отправка уведомлений пользователям",
+      "kind": "service",
+      "data": [
+       "pii"
+      ],
+      "tls": true,
+      "tls_termination": "mail",
+      "identity": "svc_app"
+     }
+    ],
+    "settings": [
+     "Исходящие связи по умолчанию запрещены; разрешены только адреса интеграций"
+    ]
+   },
+   "owner": "Сетевой администратор"
+  },
+  {
+   "id": "R20",
+   "title": "Граница поставщика SaaS и настройки клиента",
+   "principle": "data_protection",
+   "when": {
+    "fact": "saas_used"
+   },
+   "inputs": [
+    "hosting",
+    "integrations",
+    "saas_admin",
+    "saas_links",
+    "saas_export"
+   ],
+   "requirement": "SaaS изображается за границей поставщика; клиент отвечает за администраторов арендатора, MFA, публичные ссылки, интеграции и экспорт.",
+   "explanation": "Внутренние компоненты поставщика не выдаются за управляемые клиентом узлы; проверяются только доступные клиенту настройки.",
+   "limitation": "Недоступность поставщика и затруднённый экспорт клиент не исправит сам — учитывается в договоре и плане восстановления.",
+   "check": "Администратор арендатора входит с MFA; публичные ссылки запрещены политикой; пробный экспорт выполнен.",
+   "source": "Лекция, раздел 07; Microsoft Learn «Shared responsibility»",
+   "exclude_reason": "SaaS-сервисы не используются.",
+   "adds": {
+    "components": [
+     {
+      "key": "saas",
+      "type": "saas_app",
+      "zone": "internet",
+      "name": "Внешний SaaS-сервис",
+      "managed_by": "provider"
+     }
+    ],
+    "connections": [
+     {
+      "key": "c_app_saas",
+      "src": "app",
+      "dst": "saas",
+      "via": [
+       "fw_ext"
+      ],
+      "transport": "tcp",
+      "protocol": "HTTPS",
+      "port": 443,
+      "purpose": "Обмен с SaaS-сервисом (запись на приём)",
+      "kind": "service",
+      "data": [
+       "pii"
+      ],
+      "tls": true,
+      "tls_termination": "saas",
+      "identity": "svc_app"
+     }
+    ],
+    "settings": [
+     "Администратор арендатора SaaS — отдельная учётная запись с MFA",
+     "Публичные ссылки запрещены политикой арендатора",
+     "Экспорт данных из SaaS проверяется не реже раза в квартал",
+     "Отключение уволенных пользователей в SaaS — в день увольнения"
+    ]
+   },
+   "owner": "Администратор арендатора SaaS"
+  },
+  {
+   "id": "R21",
+   "title": "Статический веб-сервер для публичного контента",
+   "principle": "least_privilege",
+   "when": {
+    "all": [
+     {
+      "q": "public_web",
+      "eq": true
+     },
+     {
+      "q": "dynamic_input",
+      "eq": false
+     }
+    ]
+   },
+   "inputs": [
+    "public_web",
+    "dynamic_input"
+   ],
+   "requirement": "Публичный контент отдаёт веб-сервер в DMZ без БД и секретов; публикация — только по административному пути.",
+   "explanation": "Захват веб-сервера не даёт учётных данных автора и доступа к админ-панели.",
+   "limitation": "Возможна подмена содержимого (дефейс) — восстанавливается из копии.",
+   "check": "С веб-сервера нет соединений к админ-панели; посетитель не может открыть админ-панель.",
+   "source": "Лекция, раздел 12 (кейс «Личный блог»)",
+   "exclude_reason": "Сервер обрабатывает ввод пользователей — нужен веб-вход и приложение (R01, R05).",
+   "adds": {
+    "components": [
+     {
+      "key": "web",
+      "type": "web_server",
+      "zone": "dmz",
+      "name": "Веб-сервер (статический)"
+     }
+    ],
+    "connections": [
+     {
+      "key": "c_user_web",
+      "src": "user",
+      "dst": "web",
+      "via": [
+       "ddos",
+       "fw_ext"
+      ],
+      "transport": "tcp",
+      "protocol": "HTTPS",
+      "port": 443,
+      "purpose": "Чтение публичных статей",
+      "kind": "user",
+      "data": [
+       "public_content"
+      ],
+      "tls": true,
+      "tls_termination": "web",
+      "identity": "id_visitor"
+     }
+    ],
+    "flows": [
+     {
+      "key": "f_article",
+      "name": "Статья: админ-панель → веб-сервер → читатель",
+      "data": [
+       "public_content"
+      ],
+      "path": [
+       "c_panel_web",
+       "c_user_web"
+      ],
+      "purpose": "Публикация и чтение статьи",
+      "protection": "Публикация только по административному пути, TLS для читателя"
+     }
+    ]
+   },
+   "owner": "Администратор веб-сервера"
+  },
+  {
+   "id": "R22",
+   "title": "Админ-панель во внутреннем контуре",
+   "principle": "admin_separation",
+   "when": {
+    "all": [
+     {
+      "fact": "remote_admin_any"
+     },
+     {
+      "q": "admin_targets",
+      "has": "content"
+     }
+    ]
+   },
+   "inputs": [
+    "admin_targets",
+    "remote_admin"
+   ],
+   "requirement": "Админ-панель размещается в Internal и доступна только из административного канала с MFA; действия журналируются.",
+   "explanation": "Посетитель не может обратиться к админ-панели; публикация идёт от панели к публичному узлу.",
+   "limitation": "Захват устройства администратора во время сессии даёт доступ к панели.",
+   "check": "Админ-панель недоступна из Internet и DMZ; из VPN — доступна после MFA; действие публикации есть в журнале.",
+   "source": "Лекция, разделы 02 и 12",
+   "exclude_reason": "Содержимое не администрируется удалённо через веб-интерфейс.",
+   "adds": {
+    "components": [
+     {
+      "key": "admin_panel",
+      "type": "admin_panel",
+      "zone": "internal",
+      "subzone": "mgmt",
+      "name": "Админ-панель",
+      "props": {
+       "audit_log": true
+      }
+     }
+    ],
+    "connections": [
+     {
+      "key": "c_vpn_panel",
+      "src": "vpn",
+      "dst": "admin_panel",
+      "via": [
+       "fw_int"
+      ],
+      "transport": "tcp",
+      "protocol": "HTTPS",
+      "port": 443,
+      "purpose": "Работа администратора в панели",
+      "kind": "admin",
+      "data": [
+       "credentials",
+       "public_content"
+      ],
+      "tls": true,
+      "tls_termination": "admin_panel",
+      "identity": "id_admin"
+     },
+     {
+      "key": "c_panel_app",
+      "src": "admin_panel",
+      "dst": "app",
+      "via": [],
+      "transport": "tcp",
+      "protocol": "HTTPS",
+      "port": 443,
+      "purpose": "Административные операции с заказами и каталогом",
+      "kind": "service",
+      "data": [
+       "pii",
+       "public_content"
+      ],
+      "tls": true,
+      "tls_termination": "app",
+      "identity": "id_admin"
+     },
+     {
+      "key": "c_panel_web",
+      "src": "admin_panel",
+      "dst": "web",
+      "via": [
+       "fw_int"
+      ],
+      "transport": "tcp",
+      "protocol": "SFTP",
+      "port": 22,
+      "purpose": "Публикация статьи на веб-сервер",
+      "kind": "service",
+      "data": [
+       "public_content"
+      ],
+      "tls": true,
+      "tls_termination": "web",
+      "identity": "id_admin"
+     }
+    ]
+   },
+   "owner": "Ведущий разработчик"
+  },
+  {
+   "id": "R23",
+   "title": "Чтение чувствительных записей сотрудниками по ролям",
+   "principle": "data_protection",
+   "when": {
+    "all": [
+     {
+      "fact": "sensitive"
+     },
+     {
+      "q": "user_groups",
+      "has": "staff"
+     }
+    ]
+   },
+   "inputs": [
+    "sensitive_readers",
+    "data_categories",
+    "user_groups"
+   ],
+   "assume_if_unknown": true,
+   "requirement": "Сотрудники читают чувствительные записи через приложение и только в пределах своей роли.",
+   "explanation": "Круг читателей ограничен; доступ «всем сотрудникам» заменён ролями с журналом обращений.",
+   "limitation": "Сотрудник с ролью может читать записи своей роли — злоупотребление выявляется по журналу, а не предотвращается.",
+   "check": "Сотрудник роли «доставка» не видит медицинских/платёжных полей; обращения сотрудников есть в журнале.",
+   "source": "Лекция, разделы 05–06",
+   "exclude_reason": "Нет сотрудников, работающих с чувствительными записями.",
+   "adds": {
+    "identities": [
+     {
+      "key": "id_staff",
+      "name": "Сотрудник (по роли)",
+      "kind": "user",
+      "component": "admin_panel"
+     }
+    ],
+    "permissions": [
+     {
+      "key": "p_staff_role",
+      "identity": "id_staff",
+      "operation": "read",
+      "object": "db",
+      "scope": "role",
+      "note": "Только записи и поля своей роли, через приложение"
+     }
+    ]
+   },
+   "owner": "Владелец данных"
+  },
+  {
+   "id": "R24",
+   "title": "Владелец обновлений компонентов",
+   "principle": "recovery",
+   "when": {
+    "q": "updates_owner",
+    "answered": true
+   },
+   "inputs": [
+    "updates_owner"
+   ],
+   "requirement": "У каждого компонента есть владелец обновлений и срок установки критичных исправлений.",
+   "explanation": "Уязвимость компонента закрывается в установленный срок, результат проверяется сканированием.",
+   "limitation": "Между публикацией уязвимости и установкой исправления остаётся окно риска.",
+   "check": "Отчёт сканера уязвимостей не содержит критичных уязвимостей старше установленного срока.",
+   "source": "Лекция, раздел 10 (Equifax)",
+   "exclude_reason": "Ответ о владельце обновлений не получен.",
+   "adds": {
+    "settings": [
+     "Критичные исправления устанавливаются в течение 72 часов; инвентаризация компонентов с владельцем"
+    ]
+   },
+   "owner": "Команда эксплуатации"
+  }
+ ],
+ "conflicts": [
+  {
+   "id": "X01",
+   "title": "Прямой доступ всех сотрудников к БД",
+   "when": {
+    "q": "staff_direct_db",
+    "eq": true
+   },
+   "with_rule": "R06",
+   "inputs": [
+    "staff_direct_db"
+   ],
+   "problem": "Требование прямого доступа всех сотрудников к БД несовместимо с правилом R06: к БД подключается только роль приложения с минимальными правами.",
+   "options": [
+    "Сотрудники работают через приложение / админ-панель с ролями (рекомендуется)",
+    "Отдельная реплика только для чтения с обезличенными данными для отчётов",
+    "Принять риск: персональные учётные записи сотрудников в БД с ролями и журналом (решение владельца данных)"
+   ],
+   "owner": "Владелец данных"
+  }
+ ]
+}

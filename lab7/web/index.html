@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ArchLab — проектирование безопасной архитектуры</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">🏗 ArchLab <span class="muted">безопасная архитектура</span></div>
+  <div id="project-badge" class="project-badge">проект не открыт</div>
+</header>
+<nav class="tabs" id="tabs">
+  <button data-tab="projects" class="active">1. Мои проекты</button>
+  <button data-tab="input">2. Ввод и уточнения</button>
+  <button data-tab="editor">3. Конструктор</button>
+  <button data-tab="proposal">4. Предложение и сравнение</button>
+  <button data-tab="scheme">5. Схема</button>
+  <button data-tab="checks">6. Проверки</button>
+  <button data-tab="card">7. Карточка</button>
+</nav>
+<div id="toast" class="toast hidden"></div>
+<main>
+  <!-- 1. Проекты -->
+  <section id="tab-projects" class="tab active">
+    <div class="grid2">
+      <div class="panel">
+        <h2>Создать проект</h2>
+        <label>Название <input id="new-name" placeholder="Например: Интернет-магазин «Орбита»"></label>
+        <label>Основа
+          <select id="new-example"><option value="">Пустой проект</option></select>
+        </label>
+        <button id="btn-create" class="primary">Создать</button>
+        <h2>Импорт JSON</h2>
+        <p class="muted">Импорт создаёт новый проект. При ошибке ничего не записывается — прежние проекты не меняются.</p>
+        <input type="file" id="import-file" accept=".json,application/json">
+        <textarea id="import-text" rows="4" placeholder="…или вставьте JSON сюда"></textarea>
+        <button id="btn-import">Импортировать</button>
+        <div id="import-errors" class="errors"></div>
+      </div>
+      <div class="panel">
+        <h2>Сохранённые проекты</h2>
+        <table class="list" id="projects-table"></table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Ввод и уточняющие вопросы -->
+  <section id="tab-input" class="tab">
+    <div class="grid2">
+      <div class="panel">
+        <h2>Стартовая форма</h2>
+        <label>Назначение ресурса <textarea id="in-purpose" rows="3"></textarea></label>
+        <label>Ограничения (по строке) <textarea id="in-constraints" rows="3"></textarea></label>
+        <details><summary>Пользователи и активы (JSON)</summary>
+          <label>Пользователи <textarea id="in-users" rows="6" class="mono"></textarea></label>
+          <label>Активы (поля 1.2: owner, value, category, properties, storage, readers, retention, impact)
+            <textarea id="in-assets" rows="10" class="mono"></textarea></label>
+        </details>
+        <button id="btn-inputs" class="primary">Сохранить сведения</button>
+        <div id="inputs-errors" class="errors"></div>
+        <h2>Задачи уточнения</h2>
+        <div id="tasks"></div>
+        <h2>Журнал ответов</h2>
+        <div id="answer-log" class="log"></div>
+      </div>
+      <div class="panel">
+        <h2>Уточняющий опрос <span id="q-progress" class="muted"></span></h2>
+        <div id="q-next" class="qcard"></div>
+        <div id="q-change" class="note hidden"></div>
+        <h3>Все вопросы</h3>
+        <label class="inline"><input type="checkbox" id="q-show-hidden"> показывать скрытые ветки</label>
+        <div id="q-list"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Ручной конструктор -->
+  <section id="tab-editor" class="tab">
+    <div class="toolbar">
+      Версия: <select id="ed-label"><option value="draft">draft (ручная)</option><option value="final">final (итоговая)</option></select>
+      <span class="sep"></span> Слои:
+      <label class="inline"><input type="checkbox" class="layer" value="net" checked> сетевые связи</label>
+      <label class="inline"><input type="checkbox" class="layer" value="flows"> потоки данных</label>
+      <label class="inline"><input type="checkbox" class="layer" value="admin" checked> административный путь</label>
+      <label class="inline"><input type="checkbox" class="layer" value="mon" checked> журналы и копии</label>
+      <span class="sep"></span>
+      <button id="btn-connect-mode">🔗 Режим связи</button>
+      <span id="ed-status" class="muted"></span>
+    </div>
+    <div class="editor">
+      <div class="palette" id="palette"></div>
+      <div class="canvas-wrap"><svg id="canvas"></svg></div>
+      <div class="props" id="props"><p class="muted">Выберите элемент или связь. Перетащите тип из палитры в область.</p></div>
+    </div>
+  </section>
+
+  <!-- 4. Автоматическое предложение и сравнение -->
+  <section id="tab-proposal" class="tab">
+    <div class="toolbar">
+      <button id="btn-generate" class="primary">⚙ Сформировать предложение (proposed)</button>
+      <button id="btn-accept-all">Принять всё</button>
+      <button id="btn-accept-sel">Принять выбранные</button>
+      <span id="prop-status" class="muted"></span>
+    </div>
+    <div id="conflicts"></div>
+    <div class="grid2">
+      <div class="panel"><h2>Изменения draft → proposed</h2><div id="diff"></div></div>
+      <div class="panel"><h2>Реестр решений</h2><div id="decisions"></div></div>
+    </div>
+    <div class="panel"><h2>Отказы от рекомендаций</h2><div id="rejected"></div></div>
+  </section>
+
+  <!-- 5. Схема -->
+  <section id="tab-scheme" class="tab">
+    <div class="toolbar">
+      Версия: <select id="sc-label"><option value="final">final</option><option value="proposed">proposed</option><option value="draft">draft</option></select>
+      Представление: <select id="sc-view"><option value="deployment">размещение</option><option value="context">контекст (C4)</option><option value="dataflow">потоки данных (DFD)</option></select>
+      <span class="muted">Нажмите на узел или связь — справа подробности.</span>
+    </div>
+    <div class="scheme">
+      <div id="scheme-svg" class="scheme-svg"></div>
+      <div id="scheme-details" class="props"><p class="muted">Подробности элемента появятся здесь.</p></div>
+    </div>
+  </section>
+
+  <!-- 6. Проверки -->
+  <section id="tab-checks" class="tab">
+    <div class="toolbar">
+      Версия: <select id="ch-label"><option value="final">final</option><option value="draft">draft</option><option value="proposed">proposed</option></select>
+      <button id="btn-check" class="primary">Проверить</button> <span id="ch-summary"></span>
+    </div>
+    <div class="panel"><h2>Замечания</h2><div id="findings"></div></div>
+    <div class="grid2">
+      <div class="panel"><h2>Законные операции</h2><div id="legit"></div></div>
+      <div class="panel"><h2>Опасные пути</h2><div id="dangerous"></div></div>
+    </div>
+  </section>
+
+  <!-- 7. Карточка -->
+  <section id="tab-card" class="tab">
+    <div class="toolbar">
+      <button id="btn-card" class="primary">Показать карточку</button>
+      <button id="btn-export">Экспортировать (JSON + SVG + HTML)</button>
+      <a id="lnk-json" class="button" download>Скачать JSON</a>
+      <a id="lnk-card" class="button" target="_blank">Открыть карточку в новой вкладке</a>
+      <span id="export-result" class="muted"></span>
+    </div>
+    <iframe id="card-frame" title="Карточка проекта"></iframe>
+  </section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

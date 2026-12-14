@@ -1,0 +1,4199 @@
+{
+  "schema": "archlab.project/1",
+  "id": "PRJ-ORBITA",
+  "name": "Интернет-магазин «Орбита»",
+  "revision": 3,
+  "case": "shop",
+  "purpose": "Интернет-магазин «Орбита»: каталог товаров, оформление и оплата заказов, личный кабинет покупателя с историей заказов",
+  "constraints": [
+    "Бюджет на средства защиты ограничен",
+    "Публичная часть должна работать 24/7, особенно в период распродаж",
+    "Платёжные реквизиты карт не хранятся в системе"
+  ],
+  "users": [
+    {
+      "id": "U1",
+      "name": "Покупатель",
+      "group": "customers",
+      "source": "Internet",
+      "devices": "личный компьютер, смартфон"
+    },
+    {
+      "id": "U2",
+      "name": "Менеджер заказов",
+      "group": "staff",
+      "source": "офис",
+      "devices": "корпоративный ноутбук"
+    },
+    {
+      "id": "U3",
+      "name": "Администратор",
+      "group": "admins",
+      "source": "дом / любая сеть",
+      "devices": "корпоративный ноутбук"
+    },
+    {
+      "id": "U4",
+      "name": "Подрядчик поддержки",
+      "group": "contractors",
+      "source": "сеть подрядчика",
+      "devices": "ноутбук подрядчика"
+    }
+  ],
+  "assets": [
+    {
+      "id": "A1",
+      "name": "Персональные данные покупателей",
+      "owner": "Руководитель отдела продаж",
+      "value": "Доставка и обслуживание заказов",
+      "category": "pii",
+      "properties": [
+        "C",
+        "I"
+      ],
+      "storage": "N6",
+      "readers": "Покупатель — свои; менеджер заказов — по роли",
+      "retention": "3 года после последнего заказа",
+      "impact": "Раскрытие адресов и телефонов, требования 152-ФЗ, потеря доверия"
+    },
+    {
+      "id": "A2",
+      "name": "Заказы и платёжные токены",
+      "owner": "Финансовый директор",
+      "value": "Выручка магазина",
+      "category": "payment",
+      "properties": [
+        "C",
+        "I",
+        "A"
+      ],
+      "storage": "N6",
+      "readers": "Покупатель — свои; сервис заказов",
+      "retention": "5 лет (бухгалтерский учёт)",
+      "impact": "Подмена суммы, повторное списание, споры с покупателями"
+    },
+    {
+      "id": "A3",
+      "name": "Каталог товаров и цены",
+      "owner": "Контент-менеджер",
+      "value": "Продажи",
+      "category": "public_content",
+      "properties": [
+        "I",
+        "A"
+      ],
+      "storage": "N6",
+      "readers": "Все посетители",
+      "retention": "Пока товар продаётся",
+      "impact": "Подмена цены приводит к убыткам"
+    },
+    {
+      "id": "A4",
+      "name": "Учётные данные покупателей (хеши паролей)",
+      "owner": "Администратор",
+      "value": "Вход в личный кабинет",
+      "category": "credentials",
+      "properties": [
+        "C",
+        "I"
+      ],
+      "storage": "N6",
+      "readers": "Только сервис входа",
+      "retention": "До удаления учётной записи",
+      "impact": "Захват учётных записей покупателей"
+    },
+    {
+      "id": "A5",
+      "name": "Ключ платёжного API",
+      "owner": "Администратор",
+      "value": "Проведение платежей",
+      "category": "secrets",
+      "properties": [
+        "C"
+      ],
+      "storage": null,
+      "readers": "Только сервис заказов",
+      "retention": "Ротация раз в 90 дней",
+      "impact": "Операции от имени магазина"
+    },
+    {
+      "id": "A6",
+      "name": "Журналы событий",
+      "owner": "Ответственный за ИБ",
+      "value": "Расследование инцидентов",
+      "category": "logs",
+      "properties": [
+        "I",
+        "A"
+      ],
+      "storage": null,
+      "readers": "Служба ИБ",
+      "retention": "1 год",
+      "impact": "Невозможно установить, кто и что сделал"
+    },
+    {
+      "id": "A7",
+      "name": "Резервные копии БД",
+      "owner": "Администратор",
+      "value": "Восстановление после сбоя",
+      "category": "backups",
+      "properties": [
+        "C",
+        "A"
+      ],
+      "storage": "N8",
+      "readers": "Администратор копий",
+      "retention": "30 дней",
+      "impact": "Невозможность восстановить заказы; копия раскрывает все данные"
+    }
+  ],
+  "answers": {
+    "purpose": {
+      "value": "Интернет-магазин «Орбита»: каталог товаров, оформление и оплата заказов, личный кабинет покупателя с историей заказов",
+      "unknown": false,
+      "status": "active",
+      "seq": 1,
+      "at": "2026-12-14T10:00:00"
+    },
+    "user_groups": {
+      "value": [
+        "visitors",
+        "customers",
+        "staff",
+        "admins",
+        "contractors"
+      ],
+      "unknown": false,
+      "status": "active",
+      "seq": 2,
+      "at": "2026-12-14T10:00:00"
+    },
+    "user_devices": {
+      "value": [
+        "browser_pc",
+        "mobile",
+        "managed"
+      ],
+      "unknown": false,
+      "status": "active",
+      "seq": 4,
+      "at": "2026-12-14T10:00:00"
+    },
+    "public_web": {
+      "value": true,
+      "unknown": false,
+      "status": "active",
+      "seq": 5,
+      "at": "2026-12-14T10:00:00"
+    },
+    "public_ops": {
+      "value": [
+        "read_content",
+        "register_login",
+        "submit_orders",
+        "payment",
+        "personal_records"
+      ],
+      "unknown": false,
+      "status": "active",
+      "seq": 10,
+      "at": "2026-12-14T10:00:00"
+    },
+    "dynamic_input": {
+      "value": true,
+      "unknown": false,
+      "status": "active",
+      "seq": 13,
+      "at": "2026-12-14T10:00:00"
+    },
+    "tls_termination": {
+      "value": "perimeter",
+      "unknown": false,
+      "status": "active",
+      "seq": 14,
+      "at": "2026-12-14T10:00:00"
+    },
+    "availability": {
+      "value": "critical",
+      "unknown": false,
+      "status": "active",
+      "seq": 15,
+      "at": "2026-12-14T10:00:00"
+    },
+    "data_categories": {
+      "value": [
+        "public_content",
+        "credentials",
+        "pii",
+        "payment",
+        "logs",
+        "secrets",
+        "backups"
+      ],
+      "unknown": false,
+      "status": "active",
+      "seq": 16,
+      "at": "2026-12-14T10:00:00"
+    },
+    "sensitive_readers": {
+      "value": "owner_and_roles",
+      "unknown": false,
+      "status": "active",
+      "seq": 20,
+      "at": "2026-12-14T10:00:00"
+    },
+    "retention": {
+      "value": "Заказы и адреса — 3 года после последнего заказа; журналы — 1 год",
+      "unknown": false,
+      "status": "active",
+      "seq": 21,
+      "at": "2026-12-14T10:00:00"
+    },
+    "object_ownership": {
+      "value": true,
+      "unknown": false,
+      "status": "active",
+      "seq": 22,
+      "at": "2026-12-14T10:00:00"
+    },
+    "payment_mode": {
+      "value": "gateway_token",
+      "unknown": false,
+      "status": "active",
+      "seq": 23,
+      "at": "2026-12-14T10:00:00"
+    },
+    "payment_secret": {
+      "value": "config_file",
+      "unknown": false,
+      "status": "active",
+      "seq": 25,
+      "at": "2026-12-14T10:00:00"
+    },
+    "hosting": {
+      "value": "iaas",
+      "unknown": false,
+      "status": "active",
+      "seq": 26,
+      "at": "2026-12-14T10:00:00"
+    },
+    "cloud_owner": {
+      "value": "org_account",
+      "unknown": false,
+      "status": "active",
+      "seq": 28,
+      "at": "2026-12-14T10:00:00"
+    },
+    "integrations": {
+      "value": [
+        "payment_gateway",
+        "email"
+      ],
+      "unknown": false,
+      "status": "active",
+      "seq": 29,
+      "at": "2026-12-14T10:00:00"
+    },
+    "has_db": {
+      "value": true,
+      "unknown": false,
+      "status": "active",
+      "seq": 31,
+      "at": "2026-12-14T10:00:00"
+    },
+    "staff_direct_db": {
+      "value": false,
+      "unknown": false,
+      "status": "active",
+      "seq": 33,
+      "at": "2026-12-14T10:00:00"
+    },
+    "remote_admin": {
+      "value": "browser",
+      "unknown": false,
+      "status": "active",
+      "seq": 34,
+      "at": "2026-12-14T10:00:00"
+    },
+    "browser_admin_filter": {
+      "value": "open",
+      "unknown": false,
+      "status": "active",
+      "seq": 39,
+      "at": "2026-12-14T10:00:00"
+    },
+    "admin_source": {
+      "value": "anywhere",
+      "unknown": false,
+      "status": "active",
+      "seq": 40,
+      "at": "2026-12-14T10:00:00"
+    },
+    "admin_mfa": {
+      "value": false,
+      "unknown": false,
+      "status": "active",
+      "seq": 41,
+      "at": "2026-12-14T10:00:00"
+    },
+    "admin_targets": {
+      "value": [
+        "content",
+        "servers",
+        "database"
+      ],
+      "unknown": false,
+      "status": "active",
+      "seq": 42,
+      "at": "2026-12-14T10:00:00"
+    },
+    "contractor_access": {
+      "value": true,
+      "unknown": false,
+      "status": "active",
+      "seq": 43,
+      "at": "2026-12-14T10:00:00"
+    },
+    "contractor_term": {
+      "value": "fixed_with_revoke",
+      "unknown": false,
+      "status": "active",
+      "seq": 45,
+      "at": "2026-12-14T10:00:00"
+    },
+    "file_upload": {
+      "value": false,
+      "unknown": false,
+      "status": "active",
+      "seq": 46,
+      "at": "2026-12-14T10:00:00"
+    },
+    "egress_limited": {
+      "value": false,
+      "unknown": false,
+      "status": "active",
+      "seq": 47,
+      "at": "2026-12-14T10:00:00"
+    },
+    "updates_owner": {
+      "value": "named_team",
+      "unknown": false,
+      "status": "active",
+      "seq": 48,
+      "at": "2026-12-14T10:00:00"
+    },
+    "logs_viewers": {
+      "value": "security",
+      "unknown": false,
+      "status": "active",
+      "seq": 49,
+      "at": "2026-12-14T10:00:00"
+    },
+    "central_logs": {
+      "value": true,
+      "unknown": false,
+      "status": "active",
+      "seq": 51,
+      "at": "2026-12-14T10:00:00"
+    },
+    "ips_blocking": {
+      "value": "no",
+      "unknown": false,
+      "status": "active",
+      "seq": 52,
+      "at": "2026-12-14T10:00:00"
+    },
+    "backups": {
+      "value": true,
+      "unknown": false,
+      "status": "active",
+      "seq": 53,
+      "at": "2026-12-14T10:00:00"
+    },
+    "backup_admin": {
+      "value": "same_admin",
+      "unknown": false,
+      "status": "active",
+      "seq": 58,
+      "at": "2026-12-14T10:00:00"
+    },
+    "restore_tested": {
+      "value": "no",
+      "unknown": false,
+      "status": "active",
+      "seq": 59,
+      "at": "2026-12-14T10:00:00"
+    },
+    "rpo_minutes": {
+      "value": 15,
+      "unknown": false,
+      "status": "active",
+      "seq": 60,
+      "at": "2026-12-14T10:00:00"
+    },
+    "rto_minutes": {
+      "value": 240,
+      "unknown": false,
+      "status": "active",
+      "seq": 61,
+      "at": "2026-12-14T10:00:00"
+    }
+  },
+  "answer_log": [
+    {
+      "seq": 1,
+      "qid": "purpose",
+      "action": "set",
+      "value": "Интернет-магазин «Орбита»: каталог товаров, оформление и оплата заказов, личный кабинет покупателя с историей заказов",
+      "reason": "",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 2,
+      "qid": "user_groups",
+      "action": "set",
+      "value": [
+        "visitors",
+        "customers",
+        "staff",
+        "admins",
+        "contractors"
+      ],
+      "reason": "",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 3,
+      "qid": "user_devices",
+      "action": "appeared",
+      "value": null,
+      "reason": "условие появления выполнено: получен ответ «Кто подключается»",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 4,
+      "qid": "user_devices",
+      "action": "set",
+      "value": [
+        "browser_pc",
+        "mobile",
+        "managed"
+      ],
+      "reason": "",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 5,
+      "qid": "public_web",
+      "action": "set",
+      "value": true,
+      "reason": "",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 6,
+      "qid": "public_ops",
+      "action": "appeared",
+      "value": null,
+      "reason": "условие появления выполнено: «Доступ из интернета» = да",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 7,
+      "qid": "dynamic_input",
+      "action": "appeared",
+      "value": null,
+      "reason": "условие появления выполнено: «Доступ из интернета» = да",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 8,
+      "qid": "tls_termination",
+      "action": "appeared",
+      "value": null,
+      "reason": "условие появления выполнено: «Доступ из интернета» = да",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 9,
+      "qid": "availability",
+      "action": "appeared",
+      "value": null,
+      "reason": "условие появления выполнено: «Доступ из интернета» = да",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 10,
+      "qid": "public_ops",
+      "action": "set",
+      "value": [
+        "read_content",
+        "register_login",
+        "submit_orders",
+        "payment",
+        "personal_records"
+      ],
+      "reason": "",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 11,
+      "qid": "object_ownership",
+      "action": "appeared",
+      "value": null,
+      "reason": "условие появления выполнено: («Публичные операции» содержит personal_records или «Публичные операции» содержит submit_orders)",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 12,
+      "qid": "payment_mode",
+      "action": "appeared",
+      "value": null,
+      "reason": "условие появления выполнено: («Публичные операции» содержит payment или «Данные и активы» содержит payment)",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 13,
+      "qid": "dynamic_input",
+      "action": "set",
+      "value": true,
+      "reason": "",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 14,
+      "qid": "tls_termination",
+      "action": "set",
+      "value": "perimeter",
+      "reason": "",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 15,
+      "qid": "availability",
+      "action": "set",
+      "value": "critical",
+      "reason": "",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 16,
+      "qid": "data_categories",
+      "action": "set",
+      "value": [
+        "public_content",
+        "credentials",
+        "pii",
+        "payment",
+        "logs",
+        "secrets",
+        "backups"
+      ],
+      "reason": "",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 17,
+      "qid": "sensitive_readers",
+      "action": "appeared",
+      "value": null,
+      "reason": "условие появления выполнено: «Данные и активы» содержит одно из {pii, payment, medical, credentials}",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 18,
+      "qid": "retention",
+      "action": "appeared",
+      "value": null,
+      "reason": "условие появления выполнено: «Данные и активы» содержит одно из {pii, payment, medical, credentials}",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 19,
+      "qid": "ips_blocking",
+      "action": "appeared",
+      "value": null,
+      "reason": "условие появления выполнено: «Данные и активы» содержит одно из {pii, payment, medical, credentials} и «Доступ из интернета» = да",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 20,
+      "qid": "sensitive_readers",
+      "action": "set",
+      "value": "owner_and_roles",
+      "reason": "",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 21,
+      "qid": "retention",
+      "action": "set",
+      "value": "Заказы и адреса — 3 года после последнего заказа; журналы — 1 год",
+      "reason": "",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 22,
+      "qid": "object_ownership",
+      "action": "set",
+      "value": true,
+      "reason": "",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 23,
+      "qid": "payment_mode",
+      "action": "set",
+      "value": "gateway_token",
+      "reason": "",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 24,
+      "qid": "payment_secret",
+      "action": "appeared",
+      "value": null,
+      "reason": "условие появления выполнено: «Платёжная интеграция» = gateway_token",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 25,
+      "qid": "payment_secret",
+      "action": "set",
+      "value": "config_file",
+      "reason": "",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 26,
+      "qid": "hosting",
+      "action": "set",
+      "value": "iaas",
+      "reason": "",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 27,
+      "qid": "cloud_owner",
+      "action": "appeared",
+      "value": null,
+      "reason": "условие появления выполнено: «Размещение» ∈ {iaas, paas, saas}",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 28,
+      "qid": "cloud_owner",
+      "action": "set",
+      "value": "org_account",
+      "reason": "",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 29,
+      "qid": "integrations",
+      "action": "set",
+      "value": [
+        "payment_gateway",
+        "email"
+      ],
+      "reason": "",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 30,
+      "qid": "egress_limited",
+      "action": "appeared",
+      "value": null,
+      "reason": "условие появления выполнено: «Интеграции» содержит одно из {payment_gateway, email, external_api, saas_service}",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 31,
+      "qid": "has_db",
+      "action": "set",
+      "value": true,
+      "reason": "",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 32,
+      "qid": "staff_direct_db",
+      "action": "appeared",
+      "value": null,
+      "reason": "условие появления выполнено: «Хранение» = да и «Кто подключается» содержит staff",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 33,
+      "qid": "staff_direct_db",
+      "action": "set",
+      "value": false,
+      "reason": "",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 34,
+      "qid": "remote_admin",
+      "action": "set",
+      "value": "browser",
+      "reason": "",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 35,
+      "qid": "browser_admin_filter",
+      "action": "appeared",
+      "value": null,
+      "reason": "условие появления выполнено: «Администрирование» = browser",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 36,
+      "qid": "admin_source",
+      "action": "appeared",
+      "value": null,
+      "reason": "условие появления выполнено: «Администрирование» ∈ {browser, vpn, vpn_bastion}",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 37,
+      "qid": "admin_mfa",
+      "action": "appeared",
+      "value": null,
+      "reason": "условие появления выполнено: «Администрирование» ∈ {browser, vpn, vpn_bastion}",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 38,
+      "qid": "admin_targets",
+      "action": "appeared",
+      "value": null,
+      "reason": "условие появления выполнено: «Администрирование» ∈ {browser, vpn, vpn_bastion}",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 39,
+      "qid": "browser_admin_filter",
+      "action": "set",
+      "value": "open",
+      "reason": "",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 40,
+      "qid": "admin_source",
+      "action": "set",
+      "value": "anywhere",
+      "reason": "",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 41,
+      "qid": "admin_mfa",
+      "action": "set",
+      "value": false,
+      "reason": "",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 42,
+      "qid": "admin_targets",
+      "action": "set",
+      "value": [
+        "content",
+        "servers",
+        "database"
+      ],
+      "reason": "",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 43,
+      "qid": "contractor_access",
+      "action": "set",
+      "value": true,
+      "reason": "",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 44,
+      "qid": "contractor_term",
+      "action": "appeared",
+      "value": null,
+      "reason": "условие появления выполнено: «Подрядчик» = да",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 45,
+      "qid": "contractor_term",
+      "action": "set",
+      "value": "fixed_with_revoke",
+      "reason": "",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 46,
+      "qid": "file_upload",
+      "action": "set",
+      "value": false,
+      "reason": "",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 47,
+      "qid": "egress_limited",
+      "action": "set",
+      "value": false,
+      "reason": "",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 48,
+      "qid": "updates_owner",
+      "action": "set",
+      "value": "named_team",
+      "reason": "",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 49,
+      "qid": "logs_viewers",
+      "action": "set",
+      "value": "security",
+      "reason": "",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 50,
+      "qid": "central_logs",
+      "action": "appeared",
+      "value": null,
+      "reason": "условие появления выполнено: «Журналы» = security",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 51,
+      "qid": "central_logs",
+      "action": "set",
+      "value": true,
+      "reason": "",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 52,
+      "qid": "ips_blocking",
+      "action": "set",
+      "value": "no",
+      "reason": "",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 53,
+      "qid": "backups",
+      "action": "set",
+      "value": true,
+      "reason": "",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 54,
+      "qid": "backup_admin",
+      "action": "appeared",
+      "value": null,
+      "reason": "условие появления выполнено: «Копии» = да",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 55,
+      "qid": "restore_tested",
+      "action": "appeared",
+      "value": null,
+      "reason": "условие появления выполнено: «Копии» = да",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 56,
+      "qid": "rpo_minutes",
+      "action": "appeared",
+      "value": null,
+      "reason": "условие появления выполнено: «Копии» = да",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 57,
+      "qid": "rto_minutes",
+      "action": "appeared",
+      "value": null,
+      "reason": "условие появления выполнено: «Копии» = да",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 58,
+      "qid": "backup_admin",
+      "action": "set",
+      "value": "same_admin",
+      "reason": "",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 59,
+      "qid": "restore_tested",
+      "action": "set",
+      "value": "no",
+      "reason": "",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 60,
+      "qid": "rpo_minutes",
+      "action": "set",
+      "value": 15,
+      "reason": "",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 61,
+      "qid": "rto_minutes",
+      "action": "set",
+      "value": 240,
+      "reason": "",
+      "at": "2026-12-14T10:00:00"
+    }
+  ],
+  "versions": {
+    "draft": {
+      "label": "draft",
+      "based_on": null,
+      "stale": false,
+      "components": [
+        {
+          "id": "N1",
+          "type": "external_user",
+          "name": "Покупатель",
+          "zone": "internet",
+          "subzone": null,
+          "props": {},
+          "managed_by": "client",
+          "origin": [
+            "manual"
+          ]
+        },
+        {
+          "id": "N2",
+          "type": "admin_user",
+          "name": "Администратор",
+          "zone": "internet",
+          "subzone": null,
+          "props": {},
+          "managed_by": "client",
+          "origin": [
+            "manual"
+          ]
+        },
+        {
+          "id": "N3",
+          "type": "firewall",
+          "name": "Firewall",
+          "zone": "perimeter1",
+          "subzone": null,
+          "props": {},
+          "managed_by": "client",
+          "origin": [
+            "manual"
+          ]
+        },
+        {
+          "id": "N4",
+          "type": "reverse_proxy",
+          "name": "Веб-сервер магазина",
+          "zone": "dmz",
+          "subzone": null,
+          "props": {},
+          "managed_by": "client",
+          "origin": [
+            "manual"
+          ]
+        },
+        {
+          "id": "N5",
+          "type": "app_api",
+          "name": "Приложение магазина",
+          "zone": "dmz",
+          "subzone": null,
+          "props": {},
+          "managed_by": "client",
+          "origin": [
+            "manual"
+          ]
+        },
+        {
+          "id": "N6",
+          "type": "database",
+          "name": "База заказов",
+          "zone": "internal",
+          "subzone": "data",
+          "props": {},
+          "managed_by": "client",
+          "origin": [
+            "manual"
+          ]
+        },
+        {
+          "id": "N7",
+          "type": "admin_panel",
+          "name": "Админ-панель",
+          "zone": "dmz",
+          "subzone": null,
+          "props": {},
+          "managed_by": "client",
+          "origin": [
+            "manual"
+          ]
+        },
+        {
+          "id": "N8",
+          "type": "backup_storage",
+          "name": "Резервные копии",
+          "zone": "internal",
+          "subzone": "data",
+          "props": {},
+          "managed_by": "client",
+          "origin": [
+            "manual"
+          ]
+        },
+        {
+          "id": "N9",
+          "type": "payment_gateway",
+          "name": "Платёжный шлюз",
+          "zone": "internet",
+          "subzone": null,
+          "props": {},
+          "managed_by": "provider",
+          "origin": [
+            "manual"
+          ]
+        }
+      ],
+      "connections": [
+        {
+          "id": "L1",
+          "src": "N1",
+          "dst": "N4",
+          "via": [
+            "N3"
+          ],
+          "transport": "tcp",
+          "protocol": "HTTPS",
+          "port": 443,
+          "purpose": "Покупки в магазине",
+          "kind": "user",
+          "data": [
+            "public_content",
+            "credentials",
+            "pii",
+            "payment"
+          ],
+          "tls": true,
+          "tls_termination": "N4",
+          "identity": "I1",
+          "basis": "manual"
+        },
+        {
+          "id": "L2",
+          "src": "N4",
+          "dst": "N5",
+          "via": [],
+          "transport": "tcp",
+          "protocol": "HTTP",
+          "port": 8080,
+          "purpose": "Передача запросов приложению",
+          "kind": "service",
+          "data": [
+            "pii",
+            "payment"
+          ],
+          "tls": false,
+          "tls_termination": null,
+          "identity": null,
+          "basis": "manual"
+        },
+        {
+          "id": "L3",
+          "src": "N5",
+          "dst": "N6",
+          "via": [],
+          "transport": "tcp",
+          "protocol": "PostgreSQL",
+          "port": 5432,
+          "purpose": "Запросы к базе",
+          "kind": "data",
+          "data": [
+            "pii",
+            "payment",
+            "credentials"
+          ],
+          "tls": null,
+          "tls_termination": null,
+          "identity": "I2",
+          "basis": "manual"
+        },
+        {
+          "id": "L4",
+          "src": "N2",
+          "dst": "N7",
+          "via": [
+            "N3"
+          ],
+          "transport": "tcp",
+          "protocol": "HTTPS",
+          "port": 443,
+          "purpose": "Управление магазином",
+          "kind": "admin",
+          "data": [
+            "credentials",
+            "pii"
+          ],
+          "tls": true,
+          "tls_termination": "N7",
+          "identity": "I3",
+          "basis": "manual"
+        },
+        {
+          "id": "L5",
+          "src": "N2",
+          "dst": "N5",
+          "via": [
+            "N3"
+          ],
+          "transport": "tcp",
+          "protocol": "SSH",
+          "port": 22,
+          "purpose": "",
+          "kind": "admin",
+          "data": [
+            "config"
+          ],
+          "tls": true,
+          "tls_termination": "N5",
+          "identity": "I3",
+          "basis": null
+        },
+        {
+          "id": "L6",
+          "src": "N5",
+          "dst": "N9",
+          "via": [
+            "N3"
+          ],
+          "transport": "tcp",
+          "protocol": "HTTPS",
+          "port": 443,
+          "purpose": "Создание платежа",
+          "kind": "service",
+          "data": [
+            "payment"
+          ],
+          "tls": true,
+          "tls_termination": "N9",
+          "identity": "I2",
+          "basis": "manual"
+        },
+        {
+          "id": "L7",
+          "src": "N6",
+          "dst": "N8",
+          "via": [],
+          "transport": "tcp",
+          "protocol": "SFTP",
+          "port": 22,
+          "purpose": "Выгрузка копии БД",
+          "kind": "backup",
+          "data": [
+            "pii",
+            "payment",
+            "backups"
+          ],
+          "tls": true,
+          "tls_termination": "N8",
+          "identity": "I3",
+          "basis": "manual"
+        }
+      ],
+      "flows": [
+        {
+          "id": "F1",
+          "name": "Адрес доставки: покупатель → база заказов",
+          "data": [
+            "pii"
+          ],
+          "path": [
+            "L1",
+            "L2",
+            "L3"
+          ],
+          "purpose": "Доставка заказа",
+          "protection": "TLS только до веб-сервера"
+        }
+      ],
+      "identities": [
+        {
+          "id": "I1",
+          "name": "Покупатель",
+          "kind": "user",
+          "component": "N1",
+          "mfa": false
+        },
+        {
+          "id": "I2",
+          "name": "Учётная запись приложения",
+          "kind": "service",
+          "component": "N5",
+          "mfa": null
+        },
+        {
+          "id": "I3",
+          "name": "Администратор (общая учётная запись)",
+          "kind": "admin",
+          "component": "N2",
+          "mfa": false
+        }
+      ],
+      "permissions": [
+        {
+          "id": "P1",
+          "identity": "I2",
+          "operation": "admin",
+          "object": "N6",
+          "scope": "all",
+          "note": "Приложение работает с БД как администратор"
+        },
+        {
+          "id": "P2",
+          "identity": "I1",
+          "operation": "read",
+          "object": "N6",
+          "scope": "all",
+          "note": "Покупатель видит заказы по номеру"
+        },
+        {
+          "id": "P3",
+          "identity": "I3",
+          "operation": "admin",
+          "object": "N6",
+          "scope": "all",
+          "note": ""
+        },
+        {
+          "id": "P4",
+          "identity": "I3",
+          "operation": "delete",
+          "object": "N8",
+          "scope": "all",
+          "note": "Тот же администратор удаляет копии"
+        }
+      ],
+      "settings": [],
+      "layout": {
+        "N1": {
+          "x": 120,
+          "y": 116
+        },
+        "N2": {
+          "x": 120,
+          "y": 194
+        },
+        "N3": {
+          "x": 320,
+          "y": 116
+        },
+        "N4": {
+          "x": 530,
+          "y": 116
+        },
+        "N5": {
+          "x": 530,
+          "y": 194
+        },
+        "N6": {
+          "x": 925,
+          "y": 304
+        },
+        "N7": {
+          "x": 530,
+          "y": 272
+        },
+        "N8": {
+          "x": 1110,
+          "y": 304
+        },
+        "N9": {
+          "x": 120,
+          "y": 272
+        }
+      }
+    },
+    "proposed": {
+      "label": "proposed",
+      "based_on": "d656794fdc38426c5be097d80bd4d7818e414a30fd106240a373aae5a6a8d881",
+      "stale": false,
+      "components": [
+        {
+          "id": "N1",
+          "type": "external_user",
+          "name": "Покупатель",
+          "zone": "internet",
+          "subzone": null,
+          "props": {},
+          "managed_by": "client",
+          "origin": [
+            "R00"
+          ]
+        },
+        {
+          "id": "G-CONTRACTOR",
+          "type": "contractor",
+          "name": "Подрядчик",
+          "zone": "internet",
+          "subzone": null,
+          "props": {},
+          "managed_by": "client",
+          "origin": [
+            "R00",
+            "R11"
+          ]
+        },
+        {
+          "id": "N3",
+          "type": "firewall",
+          "name": "Firewall",
+          "zone": "perimeter1",
+          "subzone": null,
+          "props": {
+            "policy": "default deny",
+            "stateful": true
+          },
+          "managed_by": "client",
+          "origin": [
+            "R01"
+          ]
+        },
+        {
+          "id": "N4",
+          "type": "reverse_proxy",
+          "name": "Веб-сервер магазина",
+          "zone": "dmz",
+          "subzone": null,
+          "props": {},
+          "managed_by": "client",
+          "origin": [
+            "R01"
+          ]
+        },
+        {
+          "id": "G-FW-INT",
+          "type": "firewall",
+          "name": "Внутренний firewall",
+          "zone": "perimeter2",
+          "subzone": null,
+          "props": {
+            "policy": "default deny",
+            "stateful": true
+          },
+          "managed_by": "client",
+          "origin": [
+            "R02"
+          ]
+        },
+        {
+          "id": "G-WAF",
+          "type": "waf",
+          "name": "WAF",
+          "zone": "perimeter1",
+          "subzone": null,
+          "props": {
+            "mode": "блокировка"
+          },
+          "managed_by": "client",
+          "origin": [
+            "R03"
+          ]
+        },
+        {
+          "id": "G-DDOS",
+          "type": "anti_ddos",
+          "name": "Anti-DDoS (провайдер)",
+          "zone": "perimeter1",
+          "subzone": null,
+          "props": {},
+          "managed_by": "client",
+          "origin": [
+            "R04"
+          ]
+        },
+        {
+          "id": "N5",
+          "type": "app_api",
+          "name": "Приложение магазина",
+          "zone": "internal",
+          "subzone": "app",
+          "props": {
+            "parameterized_queries": true,
+            "authz_check": "владелец записи проверяется в каждом запросе"
+          },
+          "managed_by": "client",
+          "origin": [
+            "R05"
+          ]
+        },
+        {
+          "id": "N6",
+          "type": "database",
+          "name": "База заказов",
+          "zone": "internal",
+          "subzone": "data",
+          "props": {},
+          "managed_by": "client",
+          "origin": [
+            "R06"
+          ]
+        },
+        {
+          "id": "N2",
+          "type": "admin_user",
+          "name": "Администратор",
+          "zone": "internet",
+          "subzone": null,
+          "props": {},
+          "managed_by": "client",
+          "origin": [
+            "R08"
+          ]
+        },
+        {
+          "id": "G-VPN",
+          "type": "vpn",
+          "name": "VPN-шлюз",
+          "zone": "dmz",
+          "subzone": null,
+          "props": {
+            "audit_log": true,
+            "routes": "только административные цели"
+          },
+          "managed_by": "client",
+          "origin": [
+            "R08",
+            "R11"
+          ]
+        },
+        {
+          "id": "G-BASTION",
+          "type": "bastion",
+          "name": "Bastion",
+          "zone": "internal",
+          "subzone": "mgmt",
+          "props": {
+            "session_recording": true,
+            "audit_log": true
+          },
+          "managed_by": "client",
+          "origin": [
+            "R10",
+            "R11"
+          ]
+        },
+        {
+          "id": "G-VAULT",
+          "type": "secrets_vault",
+          "name": "Хранилище секретов",
+          "zone": "internal",
+          "subzone": "mgmt",
+          "props": {},
+          "managed_by": "client",
+          "origin": [
+            "R12"
+          ]
+        },
+        {
+          "id": "N9",
+          "type": "payment_gateway",
+          "name": "Платёжный шлюз",
+          "zone": "internet",
+          "subzone": null,
+          "props": {},
+          "managed_by": "provider",
+          "origin": [
+            "R13"
+          ]
+        },
+        {
+          "id": "G-SIEM",
+          "type": "siem",
+          "name": "SIEM",
+          "zone": "internal",
+          "subzone": "mgmt",
+          "props": {},
+          "managed_by": "client",
+          "origin": [
+            "R15"
+          ]
+        },
+        {
+          "id": "G-IDS",
+          "type": "ids",
+          "name": "IDS (сенсор)",
+          "zone": "perimeter2",
+          "subzone": null,
+          "props": {
+            "observes": [
+              "GC-C-PROXY-APP"
+            ],
+            "source": "SPAN-порт на внутреннем периметре"
+          },
+          "managed_by": "client",
+          "origin": [
+            "R16"
+          ]
+        },
+        {
+          "id": "N8",
+          "type": "backup_storage",
+          "name": "Резервные копии",
+          "zone": "internal",
+          "subzone": "data",
+          "props": {
+            "retention": "неизменяемое удержание"
+          },
+          "managed_by": "client",
+          "origin": [
+            "R18"
+          ]
+        },
+        {
+          "id": "G-MAIL",
+          "type": "email_service",
+          "name": "Почтовый сервис",
+          "zone": "internet",
+          "subzone": null,
+          "props": {},
+          "managed_by": "provider",
+          "origin": [
+            "R19"
+          ]
+        },
+        {
+          "id": "N7",
+          "type": "admin_panel",
+          "name": "Админ-панель",
+          "zone": "internal",
+          "subzone": "mgmt",
+          "props": {
+            "audit_log": true
+          },
+          "managed_by": "client",
+          "origin": [
+            "R22"
+          ]
+        }
+      ],
+      "connections": [
+        {
+          "id": "L1",
+          "src": "N1",
+          "dst": "N4",
+          "via": [
+            "G-DDOS",
+            "N3",
+            "G-WAF"
+          ],
+          "transport": "tcp",
+          "protocol": "HTTPS",
+          "port": 443,
+          "purpose": "Публичные операции пользователя: каталог, вход, заказы, личные записи",
+          "kind": "user",
+          "data": [
+            "public_content",
+            "credentials",
+            "pii",
+            "payment"
+          ],
+          "tls": true,
+          "tls_termination": "G-WAF",
+          "identity": "GI-ID-CUSTOMER",
+          "basis": "R01"
+        },
+        {
+          "id": "GC-C-PROXY-APP",
+          "src": "N4",
+          "dst": "N5",
+          "via": [
+            "G-FW-INT"
+          ],
+          "transport": "tcp",
+          "protocol": "HTTPS",
+          "port": 443,
+          "purpose": "Передача операции пользователя приложению",
+          "kind": "service",
+          "data": [
+            "credentials",
+            "pii",
+            "payment"
+          ],
+          "tls": true,
+          "tls_termination": "N5",
+          "identity": "GI-SVC-PROXY",
+          "basis": "R05"
+        },
+        {
+          "id": "L3",
+          "src": "N5",
+          "dst": "N6",
+          "via": [],
+          "transport": "tcp",
+          "protocol": "PostgreSQL",
+          "port": 5432,
+          "purpose": "Чтение и запись таблиц приложения параметризованными запросами",
+          "kind": "data",
+          "data": [
+            "credentials",
+            "pii",
+            "payment"
+          ],
+          "tls": true,
+          "tls_termination": "N6",
+          "identity": "GI-SVC-APP",
+          "basis": "R06"
+        },
+        {
+          "id": "GC-C-ADMIN-VPN",
+          "src": "N2",
+          "dst": "G-VPN",
+          "via": [
+            "N3"
+          ],
+          "transport": "udp",
+          "protocol": "IPsec/IKEv2",
+          "port": 4500,
+          "purpose": "Административный туннель с MFA",
+          "kind": "admin",
+          "data": [
+            "credentials"
+          ],
+          "tls": true,
+          "tls_termination": "G-VPN",
+          "identity": "GI-ID-ADMIN",
+          "basis": "R08"
+        },
+        {
+          "id": "GC-C-VPN-BASTION",
+          "src": "G-VPN",
+          "dst": "G-BASTION",
+          "via": [
+            "G-FW-INT"
+          ],
+          "transport": "tcp",
+          "protocol": "SSH",
+          "port": 22,
+          "purpose": "Вход администратора на bastion",
+          "kind": "admin",
+          "data": [
+            "credentials"
+          ],
+          "tls": true,
+          "tls_termination": "G-BASTION",
+          "identity": "GI-ID-ADMIN",
+          "basis": "R10"
+        },
+        {
+          "id": "GC-C-BASTION-APP",
+          "src": "G-BASTION",
+          "dst": "N5",
+          "via": [],
+          "transport": "tcp",
+          "protocol": "SSH",
+          "port": 22,
+          "purpose": "Администрирование ОС сервера приложения",
+          "kind": "admin",
+          "data": [
+            "config"
+          ],
+          "tls": true,
+          "tls_termination": "N5",
+          "identity": "GI-ID-ADMIN",
+          "basis": "R10"
+        },
+        {
+          "id": "GC-C-BASTION-DB",
+          "src": "G-BASTION",
+          "dst": "N6",
+          "via": [],
+          "transport": "tcp",
+          "protocol": "PostgreSQL",
+          "port": 5432,
+          "purpose": "Административные операции с БД (персональная роль DBA)",
+          "kind": "admin",
+          "data": [
+            "pii",
+            "payment"
+          ],
+          "tls": true,
+          "tls_termination": "N6",
+          "identity": "GI-ID-ADMIN",
+          "basis": "R10"
+        },
+        {
+          "id": "GC-C-CONTRACTOR-VPN",
+          "src": "G-CONTRACTOR",
+          "dst": "G-VPN",
+          "via": [
+            "N3"
+          ],
+          "transport": "udp",
+          "protocol": "IPsec/IKEv2",
+          "port": 4500,
+          "purpose": "Туннель подрядчика с MFA на срок договора",
+          "kind": "admin",
+          "data": [
+            "credentials"
+          ],
+          "tls": true,
+          "tls_termination": "G-VPN",
+          "identity": "GI-ID-CONTRACTOR",
+          "basis": "R11"
+        },
+        {
+          "id": "GC-C-APP-VAULT",
+          "src": "N5",
+          "dst": "G-VAULT",
+          "via": [],
+          "transport": "tcp",
+          "protocol": "HTTPS",
+          "port": 8200,
+          "purpose": "Получение ключа интеграции",
+          "kind": "service",
+          "data": [
+            "secrets"
+          ],
+          "tls": true,
+          "tls_termination": "G-VAULT",
+          "identity": "GI-SVC-APP",
+          "basis": "R12"
+        },
+        {
+          "id": "L6",
+          "src": "N5",
+          "dst": "N9",
+          "via": [
+            "N3"
+          ],
+          "transport": "tcp",
+          "protocol": "HTTPS",
+          "port": 443,
+          "purpose": "Создание платежа (исходящая связь только к адресу шлюза)",
+          "kind": "service",
+          "data": [
+            "payment"
+          ],
+          "tls": true,
+          "tls_termination": "N9",
+          "identity": "GI-SVC-APP",
+          "basis": "R13"
+        },
+        {
+          "id": "GC-C-PAY-CALLBACK",
+          "src": "N9",
+          "dst": "N4",
+          "via": [
+            "G-DDOS",
+            "N3",
+            "G-WAF"
+          ],
+          "transport": "tcp",
+          "protocol": "HTTPS",
+          "port": 443,
+          "purpose": "Callback о статусе оплаты — новое входящее соединение, подпись уведомления проверяется",
+          "kind": "callback",
+          "data": [
+            "payment"
+          ],
+          "tls": true,
+          "tls_termination": "G-WAF",
+          "identity": "GI-ID-GATEWAY",
+          "basis": "R13"
+        },
+        {
+          "id": "GC-L-PROXY",
+          "src": "N4",
+          "dst": "G-SIEM",
+          "via": [
+            "G-FW-INT"
+          ],
+          "transport": "tcp",
+          "protocol": "Syslog/TLS",
+          "port": 6514,
+          "purpose": "Журнал веб-входа",
+          "kind": "log",
+          "data": [
+            "logs"
+          ],
+          "tls": true,
+          "tls_termination": "G-SIEM",
+          "identity": "GI-SVC-PROXY",
+          "basis": "R15"
+        },
+        {
+          "id": "GC-L-APP",
+          "src": "N5",
+          "dst": "G-SIEM",
+          "via": [],
+          "transport": "tcp",
+          "protocol": "Syslog/TLS",
+          "port": 6514,
+          "purpose": "Журнал операций приложения (без паролей и токенов)",
+          "kind": "log",
+          "data": [
+            "logs"
+          ],
+          "tls": true,
+          "tls_termination": "G-SIEM",
+          "identity": "GI-SVC-APP",
+          "basis": "R15"
+        },
+        {
+          "id": "GC-L-VPN",
+          "src": "G-VPN",
+          "dst": "G-SIEM",
+          "via": [
+            "G-FW-INT"
+          ],
+          "transport": "tcp",
+          "protocol": "Syslog/TLS",
+          "port": 6514,
+          "purpose": "Журнал входов в VPN",
+          "kind": "log",
+          "data": [
+            "logs"
+          ],
+          "tls": true,
+          "tls_termination": "G-SIEM",
+          "identity": null,
+          "basis": "R15"
+        },
+        {
+          "id": "GC-L-BASTION",
+          "src": "G-BASTION",
+          "dst": "G-SIEM",
+          "via": [],
+          "transport": "tcp",
+          "protocol": "Syslog/TLS",
+          "port": 6514,
+          "purpose": "Журнал административных сессий",
+          "kind": "log",
+          "data": [
+            "logs"
+          ],
+          "tls": true,
+          "tls_termination": "G-SIEM",
+          "identity": null,
+          "basis": "R15"
+        },
+        {
+          "id": "GC-L-DB",
+          "src": "N6",
+          "dst": "G-SIEM",
+          "via": [],
+          "transport": "tcp",
+          "protocol": "Syslog/TLS",
+          "port": 6514,
+          "purpose": "Аудит административных операций БД",
+          "kind": "log",
+          "data": [
+            "logs"
+          ],
+          "tls": true,
+          "tls_termination": "G-SIEM",
+          "identity": null,
+          "basis": "R15"
+        },
+        {
+          "id": "GC-L-PANEL",
+          "src": "N7",
+          "dst": "G-SIEM",
+          "via": [],
+          "transport": "tcp",
+          "protocol": "Syslog/TLS",
+          "port": 6514,
+          "purpose": "Журнал действий в админ-панели",
+          "kind": "log",
+          "data": [
+            "logs"
+          ],
+          "tls": true,
+          "tls_termination": "G-SIEM",
+          "identity": null,
+          "basis": "R15"
+        },
+        {
+          "id": "GC-E-IDS",
+          "src": "G-IDS",
+          "dst": "G-SIEM",
+          "via": [],
+          "transport": "tcp",
+          "protocol": "Syslog/TLS",
+          "port": 6514,
+          "purpose": "Оповещения IDS",
+          "kind": "event",
+          "data": [
+            "logs"
+          ],
+          "tls": true,
+          "tls_termination": "G-SIEM",
+          "identity": null,
+          "basis": "R16"
+        },
+        {
+          "id": "GC-B-DB",
+          "src": "N8",
+          "dst": "N6",
+          "via": [],
+          "transport": "tcp",
+          "protocol": "PostgreSQL",
+          "port": 5432,
+          "purpose": "Снятие копии БД (соединение инициирует контур копий)",
+          "kind": "backup",
+          "data": [
+            "pii",
+            "payment",
+            "backups"
+          ],
+          "tls": true,
+          "tls_termination": "N6",
+          "identity": "GI-SVC-BACKUP",
+          "basis": "R18"
+        },
+        {
+          "id": "GC-C-APP-MAIL",
+          "src": "N5",
+          "dst": "G-MAIL",
+          "via": [
+            "N3"
+          ],
+          "transport": "tcp",
+          "protocol": "SMTP submission",
+          "port": 587,
+          "purpose": "Отправка уведомлений пользователям",
+          "kind": "service",
+          "data": [
+            "pii"
+          ],
+          "tls": true,
+          "tls_termination": "G-MAIL",
+          "identity": "GI-SVC-APP",
+          "basis": "R19"
+        },
+        {
+          "id": "GC-C-VPN-PANEL",
+          "src": "G-VPN",
+          "dst": "N7",
+          "via": [
+            "G-FW-INT"
+          ],
+          "transport": "tcp",
+          "protocol": "HTTPS",
+          "port": 443,
+          "purpose": "Работа администратора в панели",
+          "kind": "admin",
+          "data": [
+            "credentials",
+            "public_content"
+          ],
+          "tls": true,
+          "tls_termination": "N7",
+          "identity": "GI-ID-ADMIN",
+          "basis": "R22"
+        },
+        {
+          "id": "GC-C-PANEL-APP",
+          "src": "N7",
+          "dst": "N5",
+          "via": [],
+          "transport": "tcp",
+          "protocol": "HTTPS",
+          "port": 443,
+          "purpose": "Административные операции с заказами и каталогом",
+          "kind": "service",
+          "data": [
+            "pii",
+            "public_content"
+          ],
+          "tls": true,
+          "tls_termination": "N5",
+          "identity": "GI-ID-ADMIN",
+          "basis": "R22"
+        }
+      ],
+      "flows": [
+        {
+          "id": "GF-F-RECORD",
+          "name": "Запись пользователя: браузер → БД",
+          "data": [
+            "pii",
+            "medical",
+            "payment"
+          ],
+          "path": [
+            "L1",
+            "GC-C-PROXY-APP",
+            "L3"
+          ],
+          "purpose": "Оформление заказа / записи и просмотр своих данных",
+          "protection": "TLS на каждом участке, проверка владельца, параметризованный SQL, маскирование в журналах",
+          "basis": "R06"
+        }
+      ],
+      "identities": [
+        {
+          "id": "GI-ID-VISITOR",
+          "name": "Анонимный посетитель",
+          "kind": "user",
+          "component": "N1",
+          "mfa": null,
+          "expires": null,
+          "origin": [
+            "R00"
+          ]
+        },
+        {
+          "id": "GI-ID-CUSTOMER",
+          "name": "Зарегистрированный пользователь",
+          "kind": "user",
+          "component": "N1",
+          "mfa": null,
+          "expires": null,
+          "origin": [
+            "R00"
+          ]
+        },
+        {
+          "id": "GI-SVC-PROXY",
+          "name": "Сервисная идентичность веб-входа",
+          "kind": "service",
+          "component": "N4",
+          "mfa": null,
+          "expires": null,
+          "origin": [
+            "R01"
+          ]
+        },
+        {
+          "id": "GI-SVC-APP",
+          "name": "Сервисная идентичность приложения",
+          "kind": "service",
+          "component": "N5",
+          "mfa": null,
+          "expires": null,
+          "origin": [
+            "R05"
+          ]
+        },
+        {
+          "id": "GI-ID-ADMIN",
+          "name": "Персональная учётная запись администратора",
+          "kind": "admin",
+          "component": "N2",
+          "mfa": true,
+          "expires": null,
+          "origin": [
+            "R08"
+          ]
+        },
+        {
+          "id": "GI-ID-CONTRACTOR",
+          "name": "Персональная учётная запись подрядчика (со сроком)",
+          "kind": "contractor",
+          "component": "G-CONTRACTOR",
+          "mfa": true,
+          "expires": "дата окончания договора",
+          "origin": [
+            "R11"
+          ]
+        },
+        {
+          "id": "GI-ID-GATEWAY",
+          "name": "Платёжный шлюз (подпись уведомлений)",
+          "kind": "service",
+          "component": "N9",
+          "mfa": null,
+          "expires": null,
+          "origin": [
+            "R13"
+          ]
+        },
+        {
+          "id": "GI-SVC-BACKUP",
+          "name": "Сервисная идентичность контура копий",
+          "kind": "service",
+          "component": "N8",
+          "mfa": null,
+          "expires": null,
+          "origin": [
+            "R18"
+          ]
+        },
+        {
+          "id": "GI-ID-BACKUP-ADMIN",
+          "name": "Отдельная учётная запись администратора копий",
+          "kind": "admin",
+          "component": "N8",
+          "mfa": true,
+          "expires": null,
+          "origin": [
+            "R18"
+          ]
+        },
+        {
+          "id": "GI-ID-STAFF",
+          "name": "Сотрудник (по роли)",
+          "kind": "user",
+          "component": "N7",
+          "mfa": null,
+          "expires": null,
+          "origin": [
+            "R23"
+          ]
+        }
+      ],
+      "permissions": [
+        {
+          "id": "GP-P-VISITOR-CONTENT",
+          "identity": "GI-ID-VISITOR",
+          "operation": "read",
+          "object": "public_content",
+          "scope": "all",
+          "note": "Публичный контент доступен всем",
+          "basis": "R00"
+        },
+        {
+          "id": "GP-P-APP-DB",
+          "identity": "GI-SVC-APP",
+          "operation": "read_write",
+          "object": "N6",
+          "scope": "app_tables",
+          "note": "Без прав на схему, удаление всей БД и копии",
+          "basis": "R06"
+        },
+        {
+          "id": "GP-P-CUSTOMER-OWN",
+          "identity": "GI-ID-CUSTOMER",
+          "operation": "read_write",
+          "object": "N6",
+          "scope": "own",
+          "note": "Проверка владельца записи в приложении",
+          "basis": "R07"
+        },
+        {
+          "id": "GP-P-ADMIN-DB",
+          "identity": "GI-ID-ADMIN",
+          "operation": "admin",
+          "object": "N6",
+          "scope": "all",
+          "note": "Только через bastion, сессия записывается",
+          "basis": "R10"
+        },
+        {
+          "id": "GP-P-ADMIN-APP",
+          "identity": "GI-ID-ADMIN",
+          "operation": "admin",
+          "object": "N5",
+          "scope": "all",
+          "note": "Только через bastion",
+          "basis": "R10"
+        },
+        {
+          "id": "GP-P-CONTRACTOR-APP",
+          "identity": "GI-ID-CONTRACTOR",
+          "operation": "admin",
+          "object": "N5",
+          "scope": "all",
+          "note": "Только сервер приложения, до окончания договора",
+          "basis": "R11"
+        },
+        {
+          "id": "GP-P-APP-VAULT",
+          "identity": "GI-SVC-APP",
+          "operation": "read",
+          "object": "G-VAULT",
+          "scope": "own",
+          "note": "Только свои ключи интеграций",
+          "basis": "R12"
+        },
+        {
+          "id": "GP-P-BACKUP-READ",
+          "identity": "GI-SVC-BACKUP",
+          "operation": "read",
+          "object": "N6",
+          "scope": "all",
+          "note": "Только чтение для копирования",
+          "basis": "R18"
+        },
+        {
+          "id": "GP-P-BACKUP-DELETE",
+          "identity": "GI-ID-BACKUP-ADMIN",
+          "operation": "delete",
+          "object": "N8",
+          "scope": "all",
+          "note": "Удаление копий только отдельной ролью с MFA",
+          "basis": "R18"
+        },
+        {
+          "id": "GP-P-STAFF-ROLE",
+          "identity": "GI-ID-STAFF",
+          "operation": "read",
+          "object": "N6",
+          "scope": "role",
+          "note": "Только записи и поля своей роли, через приложение",
+          "basis": "R23"
+        }
+      ],
+      "settings": [
+        "MFA обязательна для персональных административных учётных записей",
+        "Исходящие связи по умолчанию запрещены; разрешены только адреса интеграций",
+        "Критичные исправления устанавливаются в течение 72 часов; инвентаризация компонентов с владельцем"
+      ],
+      "layout": {
+        "N1": {
+          "x": 120,
+          "y": 116
+        },
+        "N3": {
+          "x": 320,
+          "y": 116
+        },
+        "N4": {
+          "x": 530,
+          "y": 116
+        },
+        "N6": {
+          "x": 925,
+          "y": 304
+        },
+        "N2": {
+          "x": 120,
+          "y": 194
+        },
+        "N9": {
+          "x": 120,
+          "y": 272
+        },
+        "N8": {
+          "x": 1110,
+          "y": 304
+        },
+        "G-CONTRACTOR": {
+          "x": 120,
+          "y": 350
+        },
+        "G-FW-INT": {
+          "x": 740,
+          "y": 116
+        },
+        "G-WAF": {
+          "x": 320,
+          "y": 194
+        },
+        "G-DDOS": {
+          "x": 320,
+          "y": 272
+        },
+        "N5": {
+          "x": 925,
+          "y": 118
+        },
+        "G-VPN": {
+          "x": 530,
+          "y": 194
+        },
+        "G-BASTION": {
+          "x": 925,
+          "y": 506
+        },
+        "G-VAULT": {
+          "x": 1110,
+          "y": 506
+        },
+        "G-SIEM": {
+          "x": 1295,
+          "y": 506
+        },
+        "G-IDS": {
+          "x": 740,
+          "y": 194
+        },
+        "G-MAIL": {
+          "x": 120,
+          "y": 428
+        },
+        "N7": {
+          "x": 925,
+          "y": 586
+        }
+      },
+      "rules_version": "1.0"
+    },
+    "final": {
+      "label": "final",
+      "based_on": "d656794fdc38426c5be097d80bd4d7818e414a30fd106240a373aae5a6a8d881",
+      "stale": false,
+      "components": [
+        {
+          "id": "N1",
+          "type": "external_user",
+          "name": "Покупатель",
+          "zone": "internet",
+          "subzone": null,
+          "props": {},
+          "managed_by": "client",
+          "origin": [
+            "manual"
+          ]
+        },
+        {
+          "id": "N2",
+          "type": "admin_user",
+          "name": "Администратор",
+          "zone": "internet",
+          "subzone": null,
+          "props": {},
+          "managed_by": "client",
+          "origin": [
+            "manual"
+          ]
+        },
+        {
+          "id": "N3",
+          "type": "firewall",
+          "name": "Firewall",
+          "zone": "perimeter1",
+          "subzone": null,
+          "props": {},
+          "managed_by": "client",
+          "origin": [
+            "manual"
+          ]
+        },
+        {
+          "id": "N4",
+          "type": "reverse_proxy",
+          "name": "Веб-сервер магазина",
+          "zone": "dmz",
+          "subzone": null,
+          "props": {},
+          "managed_by": "client",
+          "origin": [
+            "manual"
+          ]
+        },
+        {
+          "id": "N5",
+          "type": "app_api",
+          "name": "Приложение магазина",
+          "zone": "internal",
+          "subzone": "app",
+          "props": {},
+          "managed_by": "client",
+          "origin": [
+            "manual"
+          ]
+        },
+        {
+          "id": "N6",
+          "type": "database",
+          "name": "База заказов",
+          "zone": "internal",
+          "subzone": "data",
+          "props": {},
+          "managed_by": "client",
+          "origin": [
+            "manual"
+          ]
+        },
+        {
+          "id": "N7",
+          "type": "admin_panel",
+          "name": "Админ-панель",
+          "zone": "internal",
+          "subzone": "mgmt",
+          "props": {},
+          "managed_by": "client",
+          "origin": [
+            "manual"
+          ]
+        },
+        {
+          "id": "N8",
+          "type": "backup_storage",
+          "name": "Резервные копии",
+          "zone": "internal",
+          "subzone": "data",
+          "props": {},
+          "managed_by": "client",
+          "origin": [
+            "manual"
+          ]
+        },
+        {
+          "id": "N9",
+          "type": "payment_gateway",
+          "name": "Платёжный шлюз",
+          "zone": "internet",
+          "subzone": null,
+          "props": {},
+          "managed_by": "provider",
+          "origin": [
+            "manual"
+          ]
+        },
+        {
+          "id": "G-CONTRACTOR",
+          "type": "contractor",
+          "name": "Подрядчик",
+          "zone": "internet",
+          "subzone": null,
+          "props": {},
+          "managed_by": "client",
+          "origin": [
+            "R00",
+            "R11"
+          ]
+        },
+        {
+          "id": "G-FW-INT",
+          "type": "firewall",
+          "name": "Внутренний firewall",
+          "zone": "perimeter2",
+          "subzone": null,
+          "props": {
+            "policy": "default deny",
+            "stateful": true
+          },
+          "managed_by": "client",
+          "origin": [
+            "R02"
+          ]
+        },
+        {
+          "id": "G-WAF",
+          "type": "waf",
+          "name": "WAF",
+          "zone": "perimeter1",
+          "subzone": null,
+          "props": {
+            "mode": "блокировка"
+          },
+          "managed_by": "client",
+          "origin": [
+            "R03"
+          ]
+        },
+        {
+          "id": "G-DDOS",
+          "type": "anti_ddos",
+          "name": "Anti-DDoS (провайдер)",
+          "zone": "perimeter1",
+          "subzone": null,
+          "props": {},
+          "managed_by": "client",
+          "origin": [
+            "R04"
+          ]
+        },
+        {
+          "id": "G-VPN",
+          "type": "vpn",
+          "name": "VPN-шлюз",
+          "zone": "dmz",
+          "subzone": null,
+          "props": {
+            "audit_log": true,
+            "routes": "только административные цели"
+          },
+          "managed_by": "client",
+          "origin": [
+            "R08",
+            "R11"
+          ]
+        },
+        {
+          "id": "G-BASTION",
+          "type": "bastion",
+          "name": "Bastion",
+          "zone": "internal",
+          "subzone": "mgmt",
+          "props": {
+            "session_recording": true,
+            "audit_log": true
+          },
+          "managed_by": "client",
+          "origin": [
+            "R10",
+            "R11"
+          ]
+        },
+        {
+          "id": "G-VAULT",
+          "type": "secrets_vault",
+          "name": "Хранилище секретов",
+          "zone": "internal",
+          "subzone": "mgmt",
+          "props": {},
+          "managed_by": "client",
+          "origin": [
+            "R12"
+          ]
+        },
+        {
+          "id": "G-SIEM",
+          "type": "siem",
+          "name": "SIEM",
+          "zone": "internal",
+          "subzone": "mgmt",
+          "props": {},
+          "managed_by": "client",
+          "origin": [
+            "R15"
+          ]
+        },
+        {
+          "id": "G-IDS",
+          "type": "ids",
+          "name": "IDS (сенсор)",
+          "zone": "perimeter2",
+          "subzone": null,
+          "props": {
+            "observes": [
+              "GC-C-PROXY-APP"
+            ],
+            "source": "SPAN-порт на внутреннем периметре"
+          },
+          "managed_by": "client",
+          "origin": [
+            "R16"
+          ]
+        },
+        {
+          "id": "G-MAIL",
+          "type": "email_service",
+          "name": "Почтовый сервис",
+          "zone": "internet",
+          "subzone": null,
+          "props": {},
+          "managed_by": "provider",
+          "origin": [
+            "R19"
+          ]
+        }
+      ],
+      "connections": [
+        {
+          "id": "L1",
+          "src": "N1",
+          "dst": "N4",
+          "via": [
+            "G-DDOS",
+            "N3",
+            "G-WAF"
+          ],
+          "transport": "tcp",
+          "protocol": "HTTPS",
+          "port": 443,
+          "purpose": "Публичные операции пользователя: каталог, вход, заказы, личные записи",
+          "kind": "user",
+          "data": [
+            "public_content",
+            "credentials",
+            "pii",
+            "payment"
+          ],
+          "tls": true,
+          "tls_termination": "G-WAF",
+          "identity": "GI-ID-CUSTOMER",
+          "basis": "R01"
+        },
+        {
+          "id": "GC-C-PROXY-APP",
+          "src": "N4",
+          "dst": "N5",
+          "via": [
+            "G-FW-INT"
+          ],
+          "transport": "tcp",
+          "protocol": "HTTPS",
+          "port": 443,
+          "purpose": "Передача операции пользователя приложению",
+          "kind": "service",
+          "data": [
+            "credentials",
+            "pii",
+            "payment"
+          ],
+          "tls": true,
+          "tls_termination": "N5",
+          "identity": "GI-SVC-PROXY",
+          "basis": "R05"
+        },
+        {
+          "id": "L3",
+          "src": "N5",
+          "dst": "N6",
+          "via": [],
+          "transport": "tcp",
+          "protocol": "PostgreSQL",
+          "port": 70000,
+          "purpose": "Чтение и запись таблиц приложения параметризованными запросами",
+          "kind": "data",
+          "data": [
+            "credentials",
+            "pii",
+            "payment"
+          ],
+          "tls": true,
+          "tls_termination": "N6",
+          "identity": "GI-SVC-APP",
+          "basis": "R06"
+        },
+        {
+          "id": "GC-C-ADMIN-VPN",
+          "src": "N2",
+          "dst": "G-VPN",
+          "via": [
+            "N3"
+          ],
+          "transport": "udp",
+          "protocol": "IPsec/IKEv2",
+          "port": 4500,
+          "purpose": "Административный туннель с MFA",
+          "kind": "admin",
+          "data": [
+            "credentials"
+          ],
+          "tls": true,
+          "tls_termination": "G-VPN",
+          "identity": "GI-ID-ADMIN",
+          "basis": "R08"
+        },
+        {
+          "id": "GC-C-VPN-BASTION",
+          "src": "G-VPN",
+          "dst": "G-BASTION",
+          "via": [
+            "G-FW-INT"
+          ],
+          "transport": "tcp",
+          "protocol": "SSH",
+          "port": 22,
+          "purpose": "Вход администратора на bastion",
+          "kind": "admin",
+          "data": [
+            "credentials"
+          ],
+          "tls": true,
+          "tls_termination": "G-BASTION",
+          "identity": "GI-ID-ADMIN",
+          "basis": "R10"
+        },
+        {
+          "id": "GC-C-BASTION-APP",
+          "src": "G-BASTION",
+          "dst": "N5",
+          "via": [],
+          "transport": "tcp",
+          "protocol": "SSH",
+          "port": 22,
+          "purpose": "Администрирование ОС сервера приложения",
+          "kind": "admin",
+          "data": [
+            "config"
+          ],
+          "tls": true,
+          "tls_termination": "N5",
+          "identity": "GI-ID-ADMIN",
+          "basis": "R10"
+        },
+        {
+          "id": "GC-C-BASTION-DB",
+          "src": "G-BASTION",
+          "dst": "N6",
+          "via": [],
+          "transport": "tcp",
+          "protocol": "PostgreSQL",
+          "port": 5432,
+          "purpose": "Административные операции с БД (персональная роль DBA)",
+          "kind": "admin",
+          "data": [
+            "pii",
+            "payment"
+          ],
+          "tls": true,
+          "tls_termination": "N6",
+          "identity": "GI-ID-ADMIN",
+          "basis": "R10"
+        },
+        {
+          "id": "GC-C-CONTRACTOR-VPN",
+          "src": "G-CONTRACTOR",
+          "dst": "G-VPN",
+          "via": [
+            "N3"
+          ],
+          "transport": "udp",
+          "protocol": "IPsec/IKEv2",
+          "port": 4500,
+          "purpose": "Туннель подрядчика с MFA на срок договора",
+          "kind": "admin",
+          "data": [
+            "credentials"
+          ],
+          "tls": true,
+          "tls_termination": "G-VPN",
+          "identity": "GI-ID-CONTRACTOR",
+          "basis": "R11"
+        },
+        {
+          "id": "GC-C-APP-VAULT",
+          "src": "N5",
+          "dst": "G-VAULT",
+          "via": [],
+          "transport": "tcp",
+          "protocol": "HTTPS",
+          "port": 8200,
+          "purpose": "Получение ключа интеграции",
+          "kind": "service",
+          "data": [
+            "secrets"
+          ],
+          "tls": true,
+          "tls_termination": "G-VAULT",
+          "identity": "GI-SVC-APP",
+          "basis": "R12"
+        },
+        {
+          "id": "L6",
+          "src": "N5",
+          "dst": "N9",
+          "via": [
+            "N3"
+          ],
+          "transport": "tcp",
+          "protocol": "HTTPS",
+          "port": 443,
+          "purpose": "Создание платежа (исходящая связь только к адресу шлюза)",
+          "kind": "service",
+          "data": [
+            "payment"
+          ],
+          "tls": true,
+          "tls_termination": "N9",
+          "identity": "GI-SVC-APP",
+          "basis": "R13"
+        },
+        {
+          "id": "GC-C-PAY-CALLBACK",
+          "src": "N9",
+          "dst": "N4",
+          "via": [
+            "G-DDOS",
+            "N3",
+            "G-WAF"
+          ],
+          "transport": "tcp",
+          "protocol": "HTTPS",
+          "port": 443,
+          "purpose": "Callback о статусе оплаты — новое входящее соединение, подпись уведомления проверяется",
+          "kind": "callback",
+          "data": [
+            "payment"
+          ],
+          "tls": true,
+          "tls_termination": "G-WAF",
+          "identity": "GI-ID-GATEWAY",
+          "basis": "R13"
+        },
+        {
+          "id": "GC-L-PROXY",
+          "src": "N4",
+          "dst": "G-SIEM",
+          "via": [
+            "G-FW-INT"
+          ],
+          "transport": "tcp",
+          "protocol": "Syslog/TLS",
+          "port": 6514,
+          "purpose": "Журнал веб-входа",
+          "kind": "log",
+          "data": [
+            "logs"
+          ],
+          "tls": true,
+          "tls_termination": "G-SIEM",
+          "identity": "GI-SVC-PROXY",
+          "basis": "R15"
+        },
+        {
+          "id": "GC-L-APP",
+          "src": "N5",
+          "dst": "G-SIEM",
+          "via": [],
+          "transport": "tcp",
+          "protocol": "Syslog/TLS",
+          "port": 6514,
+          "purpose": "Журнал операций приложения (без паролей и токенов)",
+          "kind": "log",
+          "data": [
+            "logs"
+          ],
+          "tls": true,
+          "tls_termination": "G-SIEM",
+          "identity": "GI-SVC-APP",
+          "basis": "R15"
+        },
+        {
+          "id": "GC-L-VPN",
+          "src": "G-VPN",
+          "dst": "G-SIEM",
+          "via": [
+            "G-FW-INT"
+          ],
+          "transport": "tcp",
+          "protocol": "Syslog/TLS",
+          "port": 6514,
+          "purpose": "Журнал входов в VPN",
+          "kind": "log",
+          "data": [
+            "logs"
+          ],
+          "tls": true,
+          "tls_termination": "G-SIEM",
+          "identity": null,
+          "basis": "R15"
+        },
+        {
+          "id": "GC-L-BASTION",
+          "src": "G-BASTION",
+          "dst": "G-SIEM",
+          "via": [],
+          "transport": "tcp",
+          "protocol": "Syslog/TLS",
+          "port": 6514,
+          "purpose": "Журнал административных сессий",
+          "kind": "log",
+          "data": [
+            "logs"
+          ],
+          "tls": true,
+          "tls_termination": "G-SIEM",
+          "identity": null,
+          "basis": "R15"
+        },
+        {
+          "id": "GC-L-DB",
+          "src": "N6",
+          "dst": "G-SIEM",
+          "via": [],
+          "transport": "tcp",
+          "protocol": "Syslog/TLS",
+          "port": 6514,
+          "purpose": "Аудит административных операций БД",
+          "kind": "log",
+          "data": [
+            "logs"
+          ],
+          "tls": true,
+          "tls_termination": "G-SIEM",
+          "identity": null,
+          "basis": "R15"
+        },
+        {
+          "id": "GC-L-PANEL",
+          "src": "N7",
+          "dst": "G-SIEM",
+          "via": [],
+          "transport": "tcp",
+          "protocol": "Syslog/TLS",
+          "port": 6514,
+          "purpose": "Журнал действий в админ-панели",
+          "kind": "log",
+          "data": [
+            "logs"
+          ],
+          "tls": true,
+          "tls_termination": "G-SIEM",
+          "identity": null,
+          "basis": "R15"
+        },
+        {
+          "id": "GC-E-IDS",
+          "src": "G-IDS",
+          "dst": "G-SIEM",
+          "via": [],
+          "transport": "tcp",
+          "protocol": "Syslog/TLS",
+          "port": 6514,
+          "purpose": "Оповещения IDS",
+          "kind": "event",
+          "data": [
+            "logs"
+          ],
+          "tls": true,
+          "tls_termination": "G-SIEM",
+          "identity": null,
+          "basis": "R16"
+        },
+        {
+          "id": "GC-B-DB",
+          "src": "N8",
+          "dst": "N6",
+          "via": [],
+          "transport": "tcp",
+          "protocol": "PostgreSQL",
+          "port": 5432,
+          "purpose": "Снятие копии БД (соединение инициирует контур копий)",
+          "kind": "backup",
+          "data": [
+            "pii",
+            "payment",
+            "backups"
+          ],
+          "tls": true,
+          "tls_termination": "N6",
+          "identity": "GI-SVC-BACKUP",
+          "basis": "R18"
+        },
+        {
+          "id": "GC-C-APP-MAIL",
+          "src": "N5",
+          "dst": "G-MAIL",
+          "via": [
+            "N3"
+          ],
+          "transport": "tcp",
+          "protocol": "SMTP submission",
+          "port": 587,
+          "purpose": "Отправка уведомлений пользователям",
+          "kind": "service",
+          "data": [
+            "pii"
+          ],
+          "tls": true,
+          "tls_termination": "G-MAIL",
+          "identity": "GI-SVC-APP",
+          "basis": "R19"
+        },
+        {
+          "id": "GC-C-VPN-PANEL",
+          "src": "G-VPN",
+          "dst": "N7",
+          "via": [
+            "G-FW-INT"
+          ],
+          "transport": "tcp",
+          "protocol": "HTTPS",
+          "port": 443,
+          "purpose": "Работа администратора в панели",
+          "kind": "admin",
+          "data": [
+            "credentials",
+            "public_content"
+          ],
+          "tls": true,
+          "tls_termination": "N7",
+          "identity": "GI-ID-ADMIN",
+          "basis": "R22"
+        },
+        {
+          "id": "GC-C-PANEL-APP",
+          "src": "N7",
+          "dst": "N5",
+          "via": [],
+          "transport": "tcp",
+          "protocol": "HTTPS",
+          "port": 443,
+          "purpose": "Административные операции с заказами и каталогом",
+          "kind": "service",
+          "data": [
+            "pii",
+            "public_content"
+          ],
+          "tls": true,
+          "tls_termination": "N5",
+          "identity": "GI-ID-ADMIN",
+          "basis": "R22"
+        }
+      ],
+      "flows": [
+        {
+          "id": "GF-F-RECORD",
+          "name": "Запись пользователя: браузер → БД",
+          "data": [
+            "pii",
+            "medical",
+            "payment"
+          ],
+          "path": [
+            "L1",
+            "GC-C-PROXY-APP",
+            "L3"
+          ],
+          "purpose": "Оформление заказа / записи и просмотр своих данных",
+          "protection": "TLS на каждом участке, проверка владельца, параметризованный SQL, маскирование в журналах",
+          "basis": "R06"
+        }
+      ],
+      "identities": [
+        {
+          "id": "GI-ID-VISITOR",
+          "name": "Анонимный посетитель",
+          "kind": "user",
+          "component": "N1",
+          "mfa": null,
+          "expires": null,
+          "origin": [
+            "R00"
+          ]
+        },
+        {
+          "id": "GI-ID-CUSTOMER",
+          "name": "Зарегистрированный пользователь",
+          "kind": "user",
+          "component": "N1",
+          "mfa": null,
+          "expires": null,
+          "origin": [
+            "R00"
+          ]
+        },
+        {
+          "id": "GI-SVC-PROXY",
+          "name": "Сервисная идентичность веб-входа",
+          "kind": "service",
+          "component": "N4",
+          "mfa": null,
+          "expires": null,
+          "origin": [
+            "R01"
+          ]
+        },
+        {
+          "id": "GI-SVC-APP",
+          "name": "Сервисная идентичность приложения",
+          "kind": "service",
+          "component": "N5",
+          "mfa": null,
+          "expires": null,
+          "origin": [
+            "R05"
+          ]
+        },
+        {
+          "id": "GI-ID-ADMIN",
+          "name": "Персональная учётная запись администратора",
+          "kind": "admin",
+          "component": "N2",
+          "mfa": true,
+          "expires": null,
+          "origin": [
+            "R08"
+          ]
+        },
+        {
+          "id": "GI-ID-CONTRACTOR",
+          "name": "Персональная учётная запись подрядчика (со сроком)",
+          "kind": "contractor",
+          "component": "G-CONTRACTOR",
+          "mfa": true,
+          "expires": "дата окончания договора",
+          "origin": [
+            "R11"
+          ]
+        },
+        {
+          "id": "GI-ID-GATEWAY",
+          "name": "Платёжный шлюз (подпись уведомлений)",
+          "kind": "service",
+          "component": "N9",
+          "mfa": null,
+          "expires": null,
+          "origin": [
+            "R13"
+          ]
+        },
+        {
+          "id": "GI-SVC-BACKUP",
+          "name": "Сервисная идентичность контура копий",
+          "kind": "service",
+          "component": "N8",
+          "mfa": null,
+          "expires": null,
+          "origin": [
+            "R18"
+          ]
+        },
+        {
+          "id": "GI-ID-BACKUP-ADMIN",
+          "name": "Отдельная учётная запись администратора копий",
+          "kind": "admin",
+          "component": "N8",
+          "mfa": true,
+          "expires": null,
+          "origin": [
+            "R18"
+          ]
+        },
+        {
+          "id": "GI-ID-STAFF",
+          "name": "Сотрудник (по роли)",
+          "kind": "user",
+          "component": "N7",
+          "mfa": null,
+          "expires": null,
+          "origin": [
+            "R23"
+          ]
+        }
+      ],
+      "permissions": [
+        {
+          "id": "GP-P-VISITOR-CONTENT",
+          "identity": "GI-ID-VISITOR",
+          "operation": "read",
+          "object": "public_content",
+          "scope": "all",
+          "note": "Публичный контент доступен всем",
+          "basis": "R00"
+        },
+        {
+          "id": "GP-P-APP-DB",
+          "identity": "GI-SVC-APP",
+          "operation": "read_write",
+          "object": "N6",
+          "scope": "app_tables",
+          "note": "Без прав на схему, удаление всей БД и копии",
+          "basis": "R06"
+        },
+        {
+          "id": "GP-P-CUSTOMER-OWN",
+          "identity": "GI-ID-CUSTOMER",
+          "operation": "read_write",
+          "object": "N6",
+          "scope": "own",
+          "note": "Проверка владельца записи в приложении",
+          "basis": "R07"
+        },
+        {
+          "id": "GP-P-ADMIN-DB",
+          "identity": "GI-ID-ADMIN",
+          "operation": "admin",
+          "object": "N6",
+          "scope": "all",
+          "note": "Только через bastion, сессия записывается",
+          "basis": "R10"
+        },
+        {
+          "id": "GP-P-ADMIN-APP",
+          "identity": "GI-ID-ADMIN",
+          "operation": "admin",
+          "object": "N5",
+          "scope": "all",
+          "note": "Только через bastion",
+          "basis": "R10"
+        },
+        {
+          "id": "GP-P-CONTRACTOR-APP",
+          "identity": "GI-ID-CONTRACTOR",
+          "operation": "admin",
+          "object": "N5",
+          "scope": "all",
+          "note": "Только сервер приложения, до окончания договора",
+          "basis": "R11"
+        },
+        {
+          "id": "GP-P-APP-VAULT",
+          "identity": "GI-SVC-APP",
+          "operation": "read",
+          "object": "G-VAULT",
+          "scope": "own",
+          "note": "Только свои ключи интеграций",
+          "basis": "R12"
+        },
+        {
+          "id": "GP-P-BACKUP-READ",
+          "identity": "GI-SVC-BACKUP",
+          "operation": "read",
+          "object": "N6",
+          "scope": "all",
+          "note": "Только чтение для копирования",
+          "basis": "R18"
+        },
+        {
+          "id": "GP-P-BACKUP-DELETE",
+          "identity": "GI-ID-BACKUP-ADMIN",
+          "operation": "delete",
+          "object": "N8",
+          "scope": "all",
+          "note": "Удаление копий только отдельной ролью с MFA",
+          "basis": "R18"
+        },
+        {
+          "id": "GP-P-STAFF-ROLE",
+          "identity": "GI-ID-STAFF",
+          "operation": "read",
+          "object": "N6",
+          "scope": "role",
+          "note": "Только записи и поля своей роли, через приложение",
+          "basis": "R23"
+        }
+      ],
+      "settings": [
+        "MFA обязательна для персональных административных учётных записей",
+        "Исходящие связи по умолчанию запрещены; разрешены только адреса интеграций",
+        "Критичные исправления устанавливаются в течение 72 часов; инвентаризация компонентов с владельцем"
+      ],
+      "layout": {
+        "N1": {
+          "x": 120,
+          "y": 116
+        },
+        "N2": {
+          "x": 120,
+          "y": 194
+        },
+        "N3": {
+          "x": 320,
+          "y": 116
+        },
+        "N4": {
+          "x": 530,
+          "y": 116
+        },
+        "N5": {
+          "x": 925,
+          "y": 118
+        },
+        "N6": {
+          "x": 925,
+          "y": 304
+        },
+        "N7": {
+          "x": 925,
+          "y": 586
+        },
+        "N8": {
+          "x": 1110,
+          "y": 304
+        },
+        "N9": {
+          "x": 120,
+          "y": 272
+        },
+        "G-CONTRACTOR": {
+          "x": 120,
+          "y": 350
+        },
+        "G-FW-INT": {
+          "x": 740,
+          "y": 116
+        },
+        "G-WAF": {
+          "x": 320,
+          "y": 194
+        },
+        "G-DDOS": {
+          "x": 320,
+          "y": 272
+        },
+        "G-VPN": {
+          "x": 530,
+          "y": 194
+        },
+        "G-BASTION": {
+          "x": 925,
+          "y": 506
+        },
+        "G-VAULT": {
+          "x": 1110,
+          "y": 506
+        },
+        "G-SIEM": {
+          "x": 1295,
+          "y": 506
+        },
+        "G-IDS": {
+          "x": 740,
+          "y": 194
+        },
+        "G-MAIL": {
+          "x": 120,
+          "y": 428
+        }
+      }
+    }
+  },
+  "decisions": [
+    {
+      "id": "D-R00",
+      "rule": "R00",
+      "title": "Участники и их идентичности",
+      "status": "applied",
+      "principle": "least_privilege",
+      "answers": [
+        {
+          "question": "user_groups",
+          "topic": "Кто подключается",
+          "answer": "Анонимные посетители, Зарегистрированные клиенты / пациенты, Сотрудники, Администраторы, Подрядчики"
+        },
+        {
+          "question": "contractor_access",
+          "topic": "Подрядчик",
+          "answer": "да"
+        }
+      ],
+      "requirement": "Каждая группа пользователей изображается отдельным внешним участником со своей идентичностью.",
+      "elements": [
+        "N1",
+        "G-CONTRACTOR",
+        "GP-P-VISITOR-CONTENT"
+      ],
+      "effect": "Отдельные идентичности позволяют выдавать права по задачам и различать действия в журнале.",
+      "limitation": "Участник во внешней среде не контролируется: его устройство и канал считаются недоверенными.",
+      "check": "У каждого внешнего участника есть идентичность, и по ней выданы только нужные операции.",
+      "source": "Лекция, разделы 01 и 06",
+      "owner": "Владелец сервиса",
+      "reason": ""
+    },
+    {
+      "id": "D-R01",
+      "rule": "R01",
+      "title": "Контролируемая публичная точка входа",
+      "status": "applied",
+      "principle": "deny",
+      "answers": [
+        {
+          "question": "public_web",
+          "topic": "Доступ из интернета",
+          "answer": "да"
+        },
+        {
+          "question": "hosting",
+          "topic": "Размещение",
+          "answer": "IaaS (арендуемые ВМ)"
+        },
+        {
+          "question": "dynamic_input",
+          "topic": "HTTP и ввод",
+          "answer": "да"
+        }
+      ],
+      "requirement": "Публичный HTTP-вход проходит через внешний firewall с запретом по умолчанию и завершается на узле в DMZ.",
+      "elements": [
+        "N3",
+        "N4",
+        "L1"
+      ],
+      "effect": "Из Internet разрешён только TCP 443 к веб-входу; все прочие входящие соединения запрещены. Захват веб-входа не даёт прямого доступа к данным.",
+      "limitation": "Firewall не видит содержимого разрешённого соединения на порту 443; веб-вход сохраняет все связи, разрешённые ему.",
+      "check": "Сканирование извне: открыт только 443 веб-входа; Internet → БД и Internet → SSH отклоняются.",
+      "source": "Лекция, разделы 02–04; NIST SP 800-41",
+      "owner": "Сетевой администратор",
+      "reason": ""
+    },
+    {
+      "id": "D-R02",
+      "rule": "R02",
+      "title": "Внутренний периметр между DMZ и Internal",
+      "status": "applied",
+      "principle": "deny",
+      "answers": [
+        {
+          "question": "public_web",
+          "topic": "Доступ из интернета",
+          "answer": "да"
+        },
+        {
+          "question": "hosting",
+          "topic": "Размещение",
+          "answer": "IaaS (арендуемые ВМ)"
+        }
+      ],
+      "requirement": "Переход DMZ → Internal контролируется отдельными правилами: только конкретные пары «источник → сервис:порт».",
+      "elements": [
+        "G-FW-INT"
+      ],
+      "effect": "Внутренний firewall пропускает веб-вход только к API, а не «всё из DMZ»; захваченный узел DMZ не достигает БД, копий и bastion.",
+      "limitation": "Разрешённые связи остаются доступны захваченному узлу; правило не проверяет содержимое запросов.",
+      "check": "С веб-входа соединение к БД:5432 и bastion:22 отклоняется, к API:443 проходит.",
+      "source": "Лекция, раздел 02 (эксперимент «Радиус поражения»)",
+      "owner": "Сетевой администратор",
+      "reason": ""
+    },
+    {
+      "id": "D-R03",
+      "rule": "R03",
+      "title": "WAF для HTTP-запросов с пользовательским вводом",
+      "status": "applied",
+      "principle": "deny",
+      "answers": [
+        {
+          "question": "public_web",
+          "topic": "Доступ из интернета",
+          "answer": "да"
+        },
+        {
+          "question": "dynamic_input",
+          "topic": "HTTP и ввод",
+          "answer": "да"
+        },
+        {
+          "question": "tls_termination",
+          "topic": "TLS",
+          "answer": "На веб-входе / WAF (перед приложением)"
+        }
+      ],
+      "requirement": "Публичные HTTP-запросы с вводом проверяются WAF после завершения TLS.",
+      "elements": [
+        "G-WAF"
+      ],
+      "effect": "WAF блокирует известные шаблоны SQL-инъекций и XSS до приложения и сокращает число атак, дошедших до кода.",
+      "limitation": "WAF не знает владельца объекта и не заменяет параметризацию; возможны пропуски закодированных атак и ложные срабатывания.",
+      "check": "Запрос с ' OR 1=1 блокируется, законный поиск проходит; TLS завершается на WAF/веб-входе.",
+      "source": "Лекция, разделы 03 и 08; OWASP CRS",
+      "owner": "Ответственный за ИБ и администратор веб-входа",
+      "reason": ""
+    },
+    {
+      "id": "D-R04",
+      "rule": "R04",
+      "title": "Защита от перегрузки у провайдера",
+      "status": "applied",
+      "principle": "recovery",
+      "answers": [
+        {
+          "question": "public_web",
+          "topic": "Доступ из интернета",
+          "answer": "да"
+        },
+        {
+          "question": "availability",
+          "topic": "Доступность",
+          "answer": "Критичен: прямые потери или вред пользователям"
+        }
+      ],
+      "requirement": "Критичная доступность публичной части обеспечивается очисткой трафика у провайдера и лимитами на веб-входе.",
+      "elements": [
+        "G-DDOS"
+      ],
+      "effect": "Объёмная атака отфильтровывается до внешнего канала, прикладная — ограничением частоты.",
+      "limitation": "При очень большой атаке доступность зависит от договора с провайдером; жёсткие лимиты задевают клиентов за общим NAT.",
+      "check": "Нагрузочный тест: законные запросы обслуживаются при превышении лимита отдельным источником.",
+      "source": "Лекция, раздел 03",
+      "owner": "Владелец сервиса (договор с провайдером Anti-DDoS)",
+      "reason": ""
+    },
+    {
+      "id": "D-R05",
+      "rule": "R05",
+      "title": "Приложение во внутреннем контуре с сервисной идентичностью",
+      "status": "applied",
+      "principle": "least_privilege",
+      "answers": [
+        {
+          "question": "dynamic_input",
+          "topic": "HTTP и ввод",
+          "answer": "да"
+        },
+        {
+          "question": "public_ops",
+          "topic": "Публичные операции",
+          "answer": "Чтение публичного контента, Регистрация и вход, Оформление заказов / заявок, Оплата, Просмотр личных записей"
+        }
+      ],
+      "requirement": "Бизнес-операции выполняет приложение в Internal под собственной сервисной идентичностью.",
+      "elements": [
+        "N5",
+        "GC-C-PROXY-APP"
+      ],
+      "effect": "Веб-вход передаёт операцию API по TLS; API проверяет сессию, токен и право на операцию.",
+      "limitation": "Ошибки кода приложения (инъекции, объектная авторизация) сегментацией не исправляются.",
+      "check": "Веб-вход → API:443 проходит с сервисной идентичностью; прямые вызовы API из Internet отклоняются.",
+      "source": "Лекция, разделы 04 и 06",
+      "owner": "Ведущий разработчик",
+      "reason": ""
+    },
+    {
+      "id": "D-R06",
+      "rule": "R06",
+      "title": "База данных в Internal, доступ только роли приложения",
+      "status": "applied",
+      "principle": "least_privilege",
+      "answers": [
+        {
+          "question": "has_db",
+          "topic": "Хранение",
+          "answer": "да"
+        },
+        {
+          "question": "data_categories",
+          "topic": "Данные и активы",
+          "answer": "Публичный контент, Учётные данные (пароли), Персональные данные, Платёжные данные / токены, Журналы событий, Секреты интеграций (ключи API), Резервные копии"
+        }
+      ],
+      "requirement": "БД размещается в подзоне данных и принимает соединения только от приложения его ограниченной ролью.",
+      "elements": [
+        "N6",
+        "L3",
+        "GP-P-APP-DB"
+      ],
+      "effect": "Internet → БД запрещено; роль приложения читает и пишет только свои таблицы, без прав на схему, удаление всей базы и копии.",
+      "limitation": "Данные, доступные роли приложения, остаются под угрозой при ошибке кода, даже если роль ограничена.",
+      "check": "Internet → БД:5432 отклоняется; приложение → БД:5432 проходит; роль приложения не может DROP и чтение таблиц других сервисов.",
+      "source": "Лекция, разделы 02, 04, 06 и 08",
+      "owner": "Администратор БД",
+      "reason": ""
+    },
+    {
+      "id": "D-R07",
+      "rule": "R07",
+      "title": "Объектная авторизация: только свои записи",
+      "status": "applied",
+      "principle": "data_protection",
+      "answers": [
+        {
+          "question": "object_ownership",
+          "topic": "Объектная авторизация",
+          "answer": "да"
+        },
+        {
+          "question": "public_ops",
+          "topic": "Публичные операции",
+          "answer": "Чтение публичного контента, Регистрация и вход, Оформление заказов / заявок, Оплата, Просмотр личных записей"
+        }
+      ],
+      "requirement": "Операции с записями выполняются только над записями, принадлежащими пользователю (scope = own).",
+      "elements": [
+        "GP-P-CUSTOMER-OWN"
+      ],
+      "effect": "Приложение сверяет владельца записи с идентичностью из сессии на каждой операции; чужая запись отклоняется даже через разрешённый API.",
+      "limitation": "Защищает от чтения чужих записей, но не от действий захваченной учётной записи владельца над её собственными данными.",
+      "check": "Запрос своей записи → 200, чужой → 403 (сценарий S09).",
+      "source": "Лекция, разделы 04 и 06",
+      "owner": "Ведущий разработчик",
+      "reason": ""
+    },
+    {
+      "id": "D-R08",
+      "rule": "R08",
+      "title": "Отдельный административный вход через VPN",
+      "status": "applied",
+      "principle": "admin_separation",
+      "answers": [
+        {
+          "question": "remote_admin",
+          "topic": "Администрирование",
+          "answer": "Через админ-панель в браузере из интернета"
+        },
+        {
+          "question": "admin_source",
+          "topic": "Администрирование: источник",
+          "answer": "Из дома / любой сети"
+        },
+        {
+          "question": "browser_admin_filter",
+          "topic": "Администрирование: доступ к панели",
+          "answer": "Нет, страница входа доступна всем"
+        }
+      ],
+      "requirement": "Удалённое администрирование идёт по отдельному каналу: VPN-шлюз в DMZ, из туннеля доступны только административные цели.",
+      "elements": [
+        "N2",
+        "G-VPN",
+        "GC-C-ADMIN-VPN"
+      ],
+      "effect": "Админ-интерфейсы не публикуются в интернет; после входа в туннель разрешены только bastion или админ-панель, а не вся сеть.",
+      "limitation": "VPN защищает канал, но не устройство администратора; заражённый ноутбук пользуется тем же туннелем.",
+      "check": "Админ-панель и SSH недоступны из Internet; из VPN доступен только перечень административных целей.",
+      "source": "Лекция, разделы 02–03; NIST SP 800-77",
+      "owner": "Сетевой администратор",
+      "reason": ""
+    },
+    {
+      "id": "D-R09",
+      "rule": "R09",
+      "title": "MFA для административных и сервисных входов извне",
+      "status": "applied",
+      "principle": "admin_separation",
+      "answers": [
+        {
+          "question": "admin_mfa",
+          "topic": "Администрирование: MFA",
+          "answer": "нет"
+        },
+        {
+          "question": "remote_admin",
+          "topic": "Администрирование",
+          "answer": "Через админ-панель в браузере из интернета"
+        }
+      ],
+      "requirement": "Вход администраторов и подрядчиков требует нескольких независимых факторов.",
+      "elements": [],
+      "effect": "Украденного пароля недостаточно для входа в административный канал.",
+      "limitation": "MFA не защищает от действий на уже заражённом устройстве во время сессии и не исправляет ошибки авторизации приложения.",
+      "check": "Вход в VPN/bastion только паролем отклоняется; журнал входов содержит второй фактор.",
+      "source": "Лекция, раздел 12 (кейс «Личный блог»); NIST SP 800-207",
+      "owner": "Ответственный за ИБ",
+      "reason": ""
+    },
+    {
+      "id": "D-R10",
+      "rule": "R10",
+      "title": "Bastion для администрирования серверов и БД",
+      "status": "applied",
+      "principle": "admin_separation",
+      "answers": [
+        {
+          "question": "admin_targets",
+          "topic": "Администрирование: цели",
+          "answer": "Содержимое (админ-панель), ОС серверов, База данных"
+        },
+        {
+          "question": "remote_admin",
+          "topic": "Администрирование",
+          "answer": "Через админ-панель в браузере из интернета"
+        }
+      ],
+      "requirement": "SSH к серверам и административный доступ к БД возможны только с bastion, с записью сессий.",
+      "elements": [
+        "G-BASTION",
+        "GC-C-VPN-BASTION",
+        "GC-C-BASTION-APP",
+        "GC-C-BASTION-DB",
+        "GP-P-ADMIN-DB",
+        "GP-P-ADMIN-APP"
+      ],
+      "effect": "Bastion даёт доступ к конкретным целям по персональной учётной записи и журналирует команды; прямой SSH из VPN и Internet запрещён.",
+      "limitation": "Захват bastion даёт доступ ко всем административным целям — нужен минимум ПО и короткоживущие учётные данные; нужен резервный путь управления.",
+      "check": "SSH к серверу приложения из VPN напрямую отклоняется, через bastion проходит; сессия есть в журнале.",
+      "source": "Лекция, разделы 03–04 (эксперимент «Контракт соединения»)",
+      "owner": "Системный администратор",
+      "reason": ""
+    },
+    {
+      "id": "D-R11",
+      "rule": "R11",
+      "title": "Доступ подрядчика: срок, конкретные цели, отзыв",
+      "status": "applied",
+      "principle": "admin_separation",
+      "answers": [
+        {
+          "question": "contractor_access",
+          "topic": "Подрядчик",
+          "answer": "да"
+        },
+        {
+          "question": "contractor_term",
+          "topic": "Подрядчик: срок и отзыв",
+          "answer": "Срок договора и регламент отзыва"
+        }
+      ],
+      "requirement": "Подрядчик входит через VPN и bastion с MFA по персональной учётной записи, только к нужным системам и на срок договора.",
+      "elements": [
+        "G-CONTRACTOR",
+        "G-VPN",
+        "G-BASTION",
+        "GC-C-CONTRACTOR-VPN",
+        "GP-P-CONTRACTOR-APP"
+      ],
+      "effect": "Срок действия и процедура отзыва (включая токены и ключи) прекращают доступ после окончания договора.",
+      "limitation": "В пределах выданных целей подрядчик действует как администратор; контроль — по записи сессий.",
+      "check": "После даты окончания договора вход подрядчика отклоняется; учётной записи нет в списке активных.",
+      "source": "Лекция, раздел 06",
+      "owner": "Владелец сервиса и ответственный за ИБ",
+      "reason": ""
+    },
+    {
+      "id": "D-R12",
+      "rule": "R12",
+      "title": "Хранилище секретов для ключей интеграций",
+      "status": "applied",
+      "principle": "data_protection",
+      "answers": [
+        {
+          "question": "integrations",
+          "topic": "Интеграции",
+          "answer": "Платёжный шлюз, Почтовый сервис"
+        },
+        {
+          "question": "payment_secret",
+          "topic": "Секрет интеграции",
+          "answer": "Файл конфигурации на сервере"
+        }
+      ],
+      "requirement": "Извлекаемые ключи интеграций хранятся в хранилище секретов и выдаются только сервисной идентичности приложения.",
+      "elements": [
+        "G-VAULT",
+        "GC-C-APP-VAULT",
+        "GP-P-APP-VAULT"
+      ],
+      "effect": "Ключ не лежит в коде и конфигурационных файлах; обращения журналируются, ключ ротируется.",
+      "limitation": "Приложение, которому выдан ключ, может им воспользоваться: захват приложения даёт возможность операций от его имени.",
+      "check": "Поиск секретов в репозитории ничего не находит; ключ читает только svc_app, обращения видны в журнале.",
+      "source": "Лекция, разделы 05 и 09; OWASP Secrets Management",
+      "owner": "Ведущий разработчик и ответственный за ИБ",
+      "reason": ""
+    },
+    {
+      "id": "D-R13",
+      "rule": "R13",
+      "title": "Внешний платёжный шлюз с токенизацией и callback",
+      "status": "applied",
+      "principle": "data_protection",
+      "answers": [
+        {
+          "question": "payment_mode",
+          "topic": "Платёжная интеграция",
+          "answer": "Внешний платёжный шлюз, сервис хранит только токен и статус"
+        },
+        {
+          "question": "integrations",
+          "topic": "Интеграции",
+          "answer": "Платёжный шлюз, Почтовый сервис"
+        }
+      ],
+      "requirement": "Платёж выполняет внешний шлюз; сервис хранит только токен и статус. Callback шлюза — отдельное входящее соединение с обоснованием.",
+      "elements": [
+        "N9",
+        "L6",
+        "GC-C-PAY-CALLBACK"
+      ],
+      "effect": "Данные карт не попадают в систему; уведомление о статусе проходит тот же контролируемый вход, что и пользователи.",
+      "limitation": "Утечка ключа интеграции позволяет выполнять операции от имени магазина; доступность оплаты зависит от поставщика.",
+      "check": "В БД нет номеров карт; callback с неверной подписью отклоняется.",
+      "source": "Лекция, разделы 04–05",
+      "owner": "Ведущий разработчик",
+      "reason": ""
+    },
+    {
+      "id": "D-R14",
+      "rule": "R14",
+      "title": "Карантин и изолированная обработка загружаемых файлов",
+      "status": "excluded",
+      "principle": "least_privilege",
+      "answers": [
+        {
+          "question": "file_upload",
+          "topic": "Загрузка файлов",
+          "answer": "нет"
+        }
+      ],
+      "requirement": "Загруженный файл попадает в карантин; обработчик изолирован и не имеет доступа к БД, секретам и интернету.",
+      "elements": [],
+      "effect": "Тип определяется по содержимому, размер ограничен; публикуется только проверенный результат под новым именем.",
+      "limitation": "Уязвимость парсера всё равно даёт атакующему права обработчика — их ограничивают карантином и публичным хранилищем.",
+      "check": "Файл .jpg со скриптом внутри отклоняется; из обработчика соединение к БД и в интернет отклоняется.",
+      "source": "Лекция, разделы 05 и 12; OWASP File Upload",
+      "owner": "Ведущий разработчик",
+      "reason": "Файлы не загружаются: карантин и обработчик не нужны."
+    },
+    {
+      "id": "D-R15",
+      "rule": "R15",
+      "title": "Централизованный журнал и корреляция (SIEM)",
+      "status": "applied",
+      "principle": "observability",
+      "answers": [
+        {
+          "question": "central_logs",
+          "topic": "Журналы: централизация",
+          "answer": "да"
+        },
+        {
+          "question": "logs_viewers",
+          "topic": "Журналы",
+          "answer": "Ответственный за безопасность / служба ИБ"
+        },
+        {
+          "question": "data_categories",
+          "topic": "Данные и активы",
+          "answer": "Публичный контент, Учётные данные (пароли), Персональные данные, Платёжные данные / токены, Журналы событий, Секреты интеграций (ключи API), Резервные копии"
+        }
+      ],
+      "requirement": "Журналы веб-входа, приложения, административного пути и БД передаются в SIEM по отдельному каналу; для правил корреляции назначена реакция.",
+      "elements": [
+        "G-SIEM",
+        "GC-L-PROXY",
+        "GC-L-APP",
+        "GC-L-VPN",
+        "GC-L-BASTION",
+        "GC-L-DB",
+        "GC-L-PANEL"
+      ],
+      "effect": "События связываются по времени, идентичности и correlation_id; значимые административные операции проверяемы.",
+      "limitation": "Оповещение без реакции не блокирует атаку; источник, не подключённый к SIEM, — слепая зона; пароли и токены в журнал не пишутся.",
+      "check": "Тестовая серия «вход сервисной учётной записи + чтение чужой таблицы» вызывает оповещение и назначенную реакцию.",
+      "source": "Лекция, разделы 03 и 09; NIST SP 800-92",
+      "owner": "Ответственный за ИБ (мониторинг)",
+      "reason": ""
+    },
+    {
+      "id": "D-R16",
+      "rule": "R16",
+      "title": "IDS — наблюдение за переходом в Internal",
+      "status": "applied",
+      "principle": "observability",
+      "answers": [
+        {
+          "question": "public_web",
+          "topic": "Доступ из интернета",
+          "answer": "да"
+        },
+        {
+          "question": "data_categories",
+          "topic": "Данные и активы",
+          "answer": "Публичный контент, Учётные данные (пароли), Персональные данные, Платёжные данные / токены, Журналы событий, Секреты интеграций (ключи API), Резервные копии"
+        },
+        {
+          "question": "central_logs",
+          "topic": "Журналы: централизация",
+          "answer": "да"
+        }
+      ],
+      "requirement": "Сенсор IDS получает копию трафика на переходе DMZ → Internal и передаёт оповещения в SIEM.",
+      "elements": [
+        "G-IDS",
+        "GC-E-IDS"
+      ],
+      "effect": "IDS наблюдает, а не стоит на пути: обнаруживает признаки атаки на сегменте с чувствительными данными.",
+      "limitation": "Не блокирует; в TLS видит только метаданные; East–West внутри Internal мимо сенсора не проходит.",
+      "check": "Тестовая сигнатура на сегменте порождает событие в SIEM.",
+      "source": "Лекция, раздел 03; NIST SP 800-94",
+      "owner": "Ответственный за ИБ (мониторинг)",
+      "reason": ""
+    },
+    {
+      "id": "D-R17",
+      "rule": "R17",
+      "title": "IPS на пути к внутреннему контуру с выбранным поведением при отказе",
+      "status": "excluded",
+      "principle": "deny",
+      "answers": [
+        {
+          "question": "ips_blocking",
+          "topic": "Автоматическая блокировка",
+          "answer": "Нет, только обнаружение"
+        }
+      ],
+      "requirement": "IPS включается в разрыв перед Internal; поведение при отказе задано владельцем.",
+      "elements": [],
+      "effect": "Атака по сигнатуре блокируется на пути к приложению; при отказе устройства действует выбранный режим.",
+      "limitation": "Ложное срабатывание прерывает законную операцию; без резервирования IPS — точка отказа.",
+      "check": "Тестовая атака блокируется; при выключении IPS трафик ведёт себя согласно fail-open/fail-closed.",
+      "source": "Лекция, раздел 03; NIST SP 800-94",
+      "owner": "Ответственный за ИБ и сетевой администратор",
+      "reason": "Владелец выбрал только обнаружение: автоматическая блокировка рискует прервать законные операции (например, оформление заказа)."
+    },
+    {
+      "id": "D-R18",
+      "rule": "R18",
+      "title": "Независимые копии с изолированным управлением",
+      "status": "applied",
+      "principle": "recovery",
+      "answers": [
+        {
+          "question": "backups",
+          "topic": "Копии",
+          "answer": "да"
+        },
+        {
+          "question": "backup_admin",
+          "topic": "Копии: кто может удалить",
+          "answer": "Тот же администратор, что управляет данными"
+        },
+        {
+          "question": "restore_tested",
+          "topic": "Копии: проверка восстановления",
+          "answer": "Нет"
+        },
+        {
+          "question": "rpo_minutes",
+          "topic": "Копии: RPO",
+          "answer": "15"
+        },
+        {
+          "question": "rto_minutes",
+          "topic": "Копии: RTO",
+          "answer": "240"
+        }
+      ],
+      "requirement": "Копии снимает контур копий (инициирует сам), удаление копий — только отдельной ролью; восстановление проверяется репетицией.",
+      "elements": [
+        "N8",
+        "GC-B-DB",
+        "GP-P-BACKUP-READ",
+        "GP-P-BACKUP-DELETE"
+      ],
+      "effect": "Захват БД или учётной записи администратора данных не позволяет удалить копии; RPO/RTO подтверждаются измерением.",
+      "limitation": "Копия содержит все данные источника и требует такой же защиты; без репетиции соответствие RTO неизвестно.",
+      "check": "Учётная запись администратора данных не может удалить копию; пробное восстановление в отдельной среде укладывается в RTO.",
+      "source": "Лекция, блок «Последствия и восстановление», раздел 09; NIST SP 800-34",
+      "owner": "Администратор резервного копирования",
+      "reason": ""
+    },
+    {
+      "id": "D-R19",
+      "rule": "R19",
+      "title": "Исходящие связи только к интеграциям",
+      "status": "applied",
+      "principle": "deny",
+      "answers": [
+        {
+          "question": "integrations",
+          "topic": "Интеграции",
+          "answer": "Платёжный шлюз, Почтовый сервис"
+        },
+        {
+          "question": "egress_limited",
+          "topic": "Исходящие связи",
+          "answer": "нет"
+        }
+      ],
+      "requirement": "Исходящие соединения разрешены только к адресам нужных интеграций; остальной выход в интернет запрещён.",
+      "elements": [
+        "G-MAIL",
+        "GC-C-APP-MAIL"
+      ],
+      "effect": "Захваченный компонент не может выгрузить данные на произвольный сервер.",
+      "limitation": "Разрешённая интеграция сама остаётся каналом передачи данных в пределах её назначения.",
+      "check": "Из приложения соединение к произвольному адресу в интернете отклоняется, к адресу интеграции проходит.",
+      "source": "Лекция, раздел 04 (Default deny)",
+      "owner": "Сетевой администратор",
+      "reason": ""
+    },
+    {
+      "id": "D-R20",
+      "rule": "R20",
+      "title": "Граница поставщика SaaS и настройки клиента",
+      "status": "excluded",
+      "principle": "data_protection",
+      "answers": [
+        {
+          "question": "hosting",
+          "topic": "Размещение",
+          "answer": "IaaS (арендуемые ВМ)"
+        },
+        {
+          "question": "integrations",
+          "topic": "Интеграции",
+          "answer": "Платёжный шлюз, Почтовый сервис"
+        }
+      ],
+      "requirement": "SaaS изображается за границей поставщика; клиент отвечает за администраторов арендатора, MFA, публичные ссылки, интеграции и экспорт.",
+      "elements": [],
+      "effect": "Внутренние компоненты поставщика не выдаются за управляемые клиентом узлы; проверяются только доступные клиенту настройки.",
+      "limitation": "Недоступность поставщика и затруднённый экспорт клиент не исправит сам — учитывается в договоре и плане восстановления.",
+      "check": "Администратор арендатора входит с MFA; публичные ссылки запрещены политикой; пробный экспорт выполнен.",
+      "source": "Лекция, раздел 07; Microsoft Learn «Shared responsibility»",
+      "owner": "Администратор арендатора SaaS",
+      "reason": "SaaS-сервисы не используются."
+    },
+    {
+      "id": "D-R21",
+      "rule": "R21",
+      "title": "Статический веб-сервер для публичного контента",
+      "status": "excluded",
+      "principle": "least_privilege",
+      "answers": [
+        {
+          "question": "public_web",
+          "topic": "Доступ из интернета",
+          "answer": "да"
+        },
+        {
+          "question": "dynamic_input",
+          "topic": "HTTP и ввод",
+          "answer": "да"
+        }
+      ],
+      "requirement": "Публичный контент отдаёт веб-сервер в DMZ без БД и секретов; публикация — только по административному пути.",
+      "elements": [],
+      "effect": "Захват веб-сервера не даёт учётных данных автора и доступа к админ-панели.",
+      "limitation": "Возможна подмена содержимого (дефейс) — восстанавливается из копии.",
+      "check": "С веб-сервера нет соединений к админ-панели; посетитель не может открыть админ-панель.",
+      "source": "Лекция, раздел 12 (кейс «Личный блог»)",
+      "owner": "Администратор веб-сервера",
+      "reason": "Сервер обрабатывает ввод пользователей — нужен веб-вход и приложение (R01, R05)."
+    },
+    {
+      "id": "D-R22",
+      "rule": "R22",
+      "title": "Админ-панель во внутреннем контуре",
+      "status": "applied",
+      "principle": "admin_separation",
+      "answers": [
+        {
+          "question": "admin_targets",
+          "topic": "Администрирование: цели",
+          "answer": "Содержимое (админ-панель), ОС серверов, База данных"
+        },
+        {
+          "question": "remote_admin",
+          "topic": "Администрирование",
+          "answer": "Через админ-панель в браузере из интернета"
+        }
+      ],
+      "requirement": "Админ-панель размещается в Internal и доступна только из административного канала с MFA; действия журналируются.",
+      "elements": [
+        "N7",
+        "GC-C-VPN-PANEL",
+        "GC-C-PANEL-APP"
+      ],
+      "effect": "Посетитель не может обратиться к админ-панели; публикация идёт от панели к публичному узлу.",
+      "limitation": "Захват устройства администратора во время сессии даёт доступ к панели.",
+      "check": "Админ-панель недоступна из Internet и DMZ; из VPN — доступна после MFA; действие публикации есть в журнале.",
+      "source": "Лекция, разделы 02 и 12",
+      "owner": "Ведущий разработчик",
+      "reason": ""
+    },
+    {
+      "id": "D-R23",
+      "rule": "R23",
+      "title": "Чтение чувствительных записей сотрудниками по ролям",
+      "status": "applied",
+      "principle": "data_protection",
+      "answers": [
+        {
+          "question": "sensitive_readers",
+          "topic": "Читатели чувствительных данных",
+          "answer": "Владелец записи и сотрудники по роли"
+        },
+        {
+          "question": "data_categories",
+          "topic": "Данные и активы",
+          "answer": "Публичный контент, Учётные данные (пароли), Персональные данные, Платёжные данные / токены, Журналы событий, Секреты интеграций (ключи API), Резервные копии"
+        },
+        {
+          "question": "user_groups",
+          "topic": "Кто подключается",
+          "answer": "Анонимные посетители, Зарегистрированные клиенты / пациенты, Сотрудники, Администраторы, Подрядчики"
+        }
+      ],
+      "requirement": "Сотрудники читают чувствительные записи через приложение и только в пределах своей роли.",
+      "elements": [
+        "GP-P-STAFF-ROLE"
+      ],
+      "effect": "Круг читателей ограничен; доступ «всем сотрудникам» заменён ролями с журналом обращений.",
+      "limitation": "Сотрудник с ролью может читать записи своей роли — злоупотребление выявляется по журналу, а не предотвращается.",
+      "check": "Сотрудник роли «доставка» не видит медицинских/платёжных полей; обращения сотрудников есть в журнале.",
+      "source": "Лекция, разделы 05–06",
+      "owner": "Владелец данных",
+      "reason": ""
+    },
+    {
+      "id": "D-R24",
+      "rule": "R24",
+      "title": "Владелец обновлений компонентов",
+      "status": "applied",
+      "principle": "recovery",
+      "answers": [
+        {
+          "question": "updates_owner",
+          "topic": "Обновления",
+          "answer": "Назначенный ответственный / команда"
+        }
+      ],
+      "requirement": "У каждого компонента есть владелец обновлений и срок установки критичных исправлений.",
+      "elements": [],
+      "effect": "Уязвимость компонента закрывается в установленный срок, результат проверяется сканированием.",
+      "limitation": "Между публикацией уязвимости и установкой исправления остаётся окно риска.",
+      "check": "Отчёт сканера уязвимостей не содержит критичных уязвимостей старше установленного срока.",
+      "source": "Лекция, раздел 10 (Equifax)",
+      "owner": "Команда эксплуатации",
+      "reason": ""
+    }
+  ],
+  "conflicts": [],
+  "conflict_resolutions": {},
+  "review": {
+    "accepted": [
+      "add:G-CONTRACTOR",
+      "add:G-FW-INT",
+      "add:G-WAF",
+      "add:G-DDOS",
+      "move:N5",
+      "add:G-VPN",
+      "add:G-BASTION",
+      "add:G-VAULT",
+      "add:G-SIEM",
+      "add:G-IDS",
+      "add:G-MAIL",
+      "move:N7",
+      "change:L1",
+      "add:GC-C-PROXY-APP",
+      "change:L3",
+      "add:GC-C-ADMIN-VPN",
+      "add:GC-C-VPN-BASTION",
+      "add:GC-C-BASTION-APP",
+      "add:GC-C-BASTION-DB",
+      "add:GC-C-CONTRACTOR-VPN",
+      "add:GC-C-APP-VAULT",
+      "change:L6",
+      "add:GC-C-PAY-CALLBACK",
+      "add:GC-L-PROXY",
+      "add:GC-L-APP",
+      "add:GC-L-VPN",
+      "add:GC-L-BASTION",
+      "add:GC-L-DB",
+      "add:GC-L-PANEL",
+      "add:GC-E-IDS",
+      "add:GC-B-DB",
+      "add:GC-C-APP-MAIL",
+      "add:GC-C-VPN-PANEL",
+      "add:GC-C-PANEL-APP",
+      "remove:L2",
+      "remove:L4",
+      "remove:L5",
+      "remove:L7",
+      "add:GI-ID-VISITOR",
+      "add:GI-ID-CUSTOMER",
+      "add:GI-SVC-PROXY",
+      "add:GI-SVC-APP",
+      "add:GI-ID-ADMIN",
+      "add:GI-ID-CONTRACTOR",
+      "add:GI-ID-GATEWAY",
+      "add:GI-SVC-BACKUP",
+      "add:GI-ID-BACKUP-ADMIN",
+      "add:GI-ID-STAFF",
+      "remove:I1",
+      "remove:I2",
+      "remove:I3",
+      "add:GP-P-VISITOR-CONTENT",
+      "add:GP-P-APP-DB",
+      "add:GP-P-CUSTOMER-OWN",
+      "add:GP-P-ADMIN-DB",
+      "add:GP-P-ADMIN-APP",
+      "add:GP-P-CONTRACTOR-APP",
+      "add:GP-P-APP-VAULT",
+      "add:GP-P-BACKUP-READ",
+      "add:GP-P-BACKUP-DELETE",
+      "add:GP-P-STAFF-ROLE",
+      "remove:P1",
+      "remove:P2",
+      "remove:P3",
+      "remove:P4",
+      "add:GF-F-RECORD",
+      "remove:F1",
+      "settings"
+    ],
+    "rejected": []
+  },
+  "meta": {
+    "created_at": "2026-12-14T10:00:00",
+    "updated_at": "2026-12-14T20:44:13"
+  }
+}

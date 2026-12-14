@@ -1,0 +1,2138 @@
+{
+  "schema": "archlab.project/1",
+  "id": "PRJ-BLOG",
+  "name": "Личный блог",
+  "revision": 3,
+  "case": "blog",
+  "purpose": "Личный блог программиста: публикация статей, чтение без регистрации",
+  "constraints": [
+    "Минимальный бюджет: один арендованный сервер",
+    "Нет отдельной службы ИБ"
+  ],
+  "users": [
+    {
+      "id": "U1",
+      "name": "Читатель",
+      "group": "visitors",
+      "source": "Internet",
+      "devices": "любые"
+    },
+    {
+      "id": "U2",
+      "name": "Автор (администратор)",
+      "group": "admins",
+      "source": "дом / поездки",
+      "devices": "личный ноутбук"
+    }
+  ],
+  "assets": [
+    {
+      "id": "A1",
+      "name": "Статьи блога",
+      "owner": "Автор",
+      "value": "Репутация автора",
+      "category": "public_content",
+      "properties": [
+        "I",
+        "A"
+      ],
+      "storage": null,
+      "readers": "Все",
+      "retention": "Бессрочно",
+      "impact": "Подмена статей (дефейс)"
+    },
+    {
+      "id": "A2",
+      "name": "Учётные данные автора",
+      "owner": "Автор",
+      "value": "Публикация",
+      "category": "credentials",
+      "properties": [
+        "C",
+        "I"
+      ],
+      "storage": null,
+      "readers": "Только автор",
+      "retention": "Пока ведётся блог",
+      "impact": "Захват блога"
+    },
+    {
+      "id": "A3",
+      "name": "Журналы посещений",
+      "owner": "Автор",
+      "value": "Диагностика",
+      "category": "logs",
+      "properties": [
+        "I"
+      ],
+      "storage": null,
+      "readers": "Автор",
+      "retention": "90 дней",
+      "impact": "Потеря сведений о взломе"
+    },
+    {
+      "id": "A4",
+      "name": "Копии сайта",
+      "owner": "Автор",
+      "value": "Восстановление",
+      "category": "backups",
+      "properties": [
+        "A"
+      ],
+      "storage": null,
+      "readers": "Автор",
+      "retention": "30 дней",
+      "impact": "Нечем восстановить сайт"
+    }
+  ],
+  "answers": {
+    "purpose": {
+      "value": "Личный блог программиста: публикация статей, чтение без регистрации",
+      "unknown": false,
+      "status": "active",
+      "seq": 1,
+      "at": "2026-12-14T10:00:00"
+    },
+    "user_groups": {
+      "value": [
+        "visitors",
+        "admins"
+      ],
+      "unknown": false,
+      "status": "active",
+      "seq": 2,
+      "at": "2026-12-14T10:00:00"
+    },
+    "user_devices": {
+      "value": [
+        "browser_pc",
+        "mobile"
+      ],
+      "unknown": false,
+      "status": "active",
+      "seq": 4,
+      "at": "2026-12-14T10:00:00"
+    },
+    "public_web": {
+      "value": true,
+      "unknown": false,
+      "status": "active",
+      "seq": 5,
+      "at": "2026-12-14T10:00:00"
+    },
+    "public_ops": {
+      "value": [
+        "read_content"
+      ],
+      "unknown": false,
+      "status": "active",
+      "seq": 10,
+      "at": "2026-12-14T10:00:00"
+    },
+    "dynamic_input": {
+      "value": false,
+      "unknown": false,
+      "status": "active",
+      "seq": 11,
+      "at": "2026-12-14T10:00:00"
+    },
+    "tls_termination": {
+      "value": "perimeter",
+      "unknown": false,
+      "status": "active",
+      "seq": 12,
+      "at": "2026-12-14T10:00:00"
+    },
+    "availability": {
+      "value": "normal",
+      "unknown": false,
+      "status": "active",
+      "seq": 13,
+      "at": "2026-12-14T10:00:00"
+    },
+    "data_categories": {
+      "value": [
+        "public_content",
+        "credentials",
+        "logs",
+        "backups"
+      ],
+      "unknown": false,
+      "status": "active",
+      "seq": 14,
+      "at": "2026-12-14T10:00:00"
+    },
+    "sensitive_readers": {
+      "value": "owner_and_roles",
+      "unknown": false,
+      "status": "active",
+      "seq": 18,
+      "at": "2026-12-14T10:00:00"
+    },
+    "retention": {
+      "value": "Учётные данные автора — пока ведётся блог; журналы посещений — 90 дней",
+      "unknown": false,
+      "status": "active",
+      "seq": 19,
+      "at": "2026-12-14T10:00:00"
+    },
+    "hosting": {
+      "value": "iaas",
+      "unknown": false,
+      "status": "active",
+      "seq": 20,
+      "at": "2026-12-14T10:00:00"
+    },
+    "cloud_owner": {
+      "value": "personal_account",
+      "unknown": false,
+      "status": "active",
+      "seq": 22,
+      "at": "2026-12-14T10:00:00"
+    },
+    "integrations": {
+      "value": [
+        "none"
+      ],
+      "unknown": false,
+      "status": "active",
+      "seq": 23,
+      "at": "2026-12-14T10:00:00"
+    },
+    "has_db": {
+      "value": false,
+      "unknown": false,
+      "status": "active",
+      "seq": 24,
+      "at": "2026-12-14T10:00:00"
+    },
+    "remote_admin": {
+      "value": "vpn",
+      "unknown": false,
+      "status": "active",
+      "seq": 25,
+      "at": "2026-12-14T10:00:00"
+    },
+    "vpn_auth": {
+      "value": "cert_mfa",
+      "unknown": false,
+      "status": "active",
+      "seq": 30,
+      "at": "2026-12-14T10:00:00"
+    },
+    "admin_source": {
+      "value": "anywhere",
+      "unknown": false,
+      "status": "active",
+      "seq": 31,
+      "at": "2026-12-14T10:00:00"
+    },
+    "admin_mfa": {
+      "value": true,
+      "unknown": false,
+      "status": "active",
+      "seq": 32,
+      "at": "2026-12-14T10:00:00"
+    },
+    "admin_targets": {
+      "value": [
+        "content"
+      ],
+      "unknown": false,
+      "status": "active",
+      "seq": 33,
+      "at": "2026-12-14T10:00:00"
+    },
+    "contractor_access": {
+      "value": false,
+      "unknown": false,
+      "status": "active",
+      "seq": 34,
+      "at": "2026-12-14T10:00:00"
+    },
+    "file_upload": {
+      "value": false,
+      "unknown": false,
+      "status": "active",
+      "seq": 35,
+      "at": "2026-12-14T10:00:00"
+    },
+    "updates_owner": {
+      "value": "named_team",
+      "unknown": false,
+      "status": "active",
+      "seq": 36,
+      "at": "2026-12-14T10:00:00"
+    },
+    "logs_viewers": {
+      "value": "admins_all",
+      "unknown": false,
+      "status": "active",
+      "seq": 37,
+      "at": "2026-12-14T10:00:00"
+    },
+    "ips_blocking": {
+      "value": "no",
+      "unknown": false,
+      "status": "active",
+      "seq": 38,
+      "at": "2026-12-14T10:00:00"
+    },
+    "backups": {
+      "value": true,
+      "unknown": false,
+      "status": "active",
+      "seq": 39,
+      "at": "2026-12-14T10:00:00"
+    },
+    "backup_admin": {
+      "value": "separate",
+      "unknown": false,
+      "status": "active",
+      "seq": 44,
+      "at": "2026-12-14T10:00:00"
+    },
+    "restore_tested": {
+      "value": "yes",
+      "unknown": false,
+      "status": "active",
+      "seq": 45,
+      "at": "2026-12-14T10:00:00"
+    },
+    "rpo_minutes": {
+      "value": 1440,
+      "unknown": false,
+      "status": "active",
+      "seq": 46,
+      "at": "2026-12-14T10:00:00"
+    },
+    "rto_minutes": {
+      "value": 480,
+      "unknown": false,
+      "status": "active",
+      "seq": 47,
+      "at": "2026-12-14T10:00:00"
+    }
+  },
+  "answer_log": [
+    {
+      "seq": 1,
+      "qid": "purpose",
+      "action": "set",
+      "value": "Личный блог программиста: публикация статей, чтение без регистрации",
+      "reason": "",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 2,
+      "qid": "user_groups",
+      "action": "set",
+      "value": [
+        "visitors",
+        "admins"
+      ],
+      "reason": "",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 3,
+      "qid": "user_devices",
+      "action": "appeared",
+      "value": null,
+      "reason": "условие появления выполнено: получен ответ «Кто подключается»",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 4,
+      "qid": "user_devices",
+      "action": "set",
+      "value": [
+        "browser_pc",
+        "mobile"
+      ],
+      "reason": "",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 5,
+      "qid": "public_web",
+      "action": "set",
+      "value": true,
+      "reason": "",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 6,
+      "qid": "public_ops",
+      "action": "appeared",
+      "value": null,
+      "reason": "условие появления выполнено: «Доступ из интернета» = да",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 7,
+      "qid": "dynamic_input",
+      "action": "appeared",
+      "value": null,
+      "reason": "условие появления выполнено: «Доступ из интернета» = да",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 8,
+      "qid": "tls_termination",
+      "action": "appeared",
+      "value": null,
+      "reason": "условие появления выполнено: «Доступ из интернета» = да",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 9,
+      "qid": "availability",
+      "action": "appeared",
+      "value": null,
+      "reason": "условие появления выполнено: «Доступ из интернета» = да",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 10,
+      "qid": "public_ops",
+      "action": "set",
+      "value": [
+        "read_content"
+      ],
+      "reason": "",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 11,
+      "qid": "dynamic_input",
+      "action": "set",
+      "value": false,
+      "reason": "",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 12,
+      "qid": "tls_termination",
+      "action": "set",
+      "value": "perimeter",
+      "reason": "",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 13,
+      "qid": "availability",
+      "action": "set",
+      "value": "normal",
+      "reason": "",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 14,
+      "qid": "data_categories",
+      "action": "set",
+      "value": [
+        "public_content",
+        "credentials",
+        "logs",
+        "backups"
+      ],
+      "reason": "",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 15,
+      "qid": "sensitive_readers",
+      "action": "appeared",
+      "value": null,
+      "reason": "условие появления выполнено: «Данные и активы» содержит одно из {pii, payment, medical, credentials}",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 16,
+      "qid": "retention",
+      "action": "appeared",
+      "value": null,
+      "reason": "условие появления выполнено: «Данные и активы» содержит одно из {pii, payment, medical, credentials}",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 17,
+      "qid": "ips_blocking",
+      "action": "appeared",
+      "value": null,
+      "reason": "условие появления выполнено: «Данные и активы» содержит одно из {pii, payment, medical, credentials} и «Доступ из интернета» = да",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 18,
+      "qid": "sensitive_readers",
+      "action": "set",
+      "value": "owner_and_roles",
+      "reason": "",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 19,
+      "qid": "retention",
+      "action": "set",
+      "value": "Учётные данные автора — пока ведётся блог; журналы посещений — 90 дней",
+      "reason": "",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 20,
+      "qid": "hosting",
+      "action": "set",
+      "value": "iaas",
+      "reason": "",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 21,
+      "qid": "cloud_owner",
+      "action": "appeared",
+      "value": null,
+      "reason": "условие появления выполнено: «Размещение» ∈ {iaas, paas, saas}",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 22,
+      "qid": "cloud_owner",
+      "action": "set",
+      "value": "personal_account",
+      "reason": "",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 23,
+      "qid": "integrations",
+      "action": "set",
+      "value": [
+        "none"
+      ],
+      "reason": "",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 24,
+      "qid": "has_db",
+      "action": "set",
+      "value": false,
+      "reason": "",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 25,
+      "qid": "remote_admin",
+      "action": "set",
+      "value": "vpn",
+      "reason": "",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 26,
+      "qid": "vpn_auth",
+      "action": "appeared",
+      "value": null,
+      "reason": "условие появления выполнено: «Администрирование» ∈ {vpn, vpn_bastion}",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 27,
+      "qid": "admin_source",
+      "action": "appeared",
+      "value": null,
+      "reason": "условие появления выполнено: «Администрирование» ∈ {browser, vpn, vpn_bastion}",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 28,
+      "qid": "admin_mfa",
+      "action": "appeared",
+      "value": null,
+      "reason": "условие появления выполнено: «Администрирование» ∈ {browser, vpn, vpn_bastion}",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 29,
+      "qid": "admin_targets",
+      "action": "appeared",
+      "value": null,
+      "reason": "условие появления выполнено: «Администрирование» ∈ {browser, vpn, vpn_bastion}",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 30,
+      "qid": "vpn_auth",
+      "action": "set",
+      "value": "cert_mfa",
+      "reason": "",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 31,
+      "qid": "admin_source",
+      "action": "set",
+      "value": "anywhere",
+      "reason": "",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 32,
+      "qid": "admin_mfa",
+      "action": "set",
+      "value": true,
+      "reason": "",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 33,
+      "qid": "admin_targets",
+      "action": "set",
+      "value": [
+        "content"
+      ],
+      "reason": "",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 34,
+      "qid": "contractor_access",
+      "action": "set",
+      "value": false,
+      "reason": "",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 35,
+      "qid": "file_upload",
+      "action": "set",
+      "value": false,
+      "reason": "",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 36,
+      "qid": "updates_owner",
+      "action": "set",
+      "value": "named_team",
+      "reason": "",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 37,
+      "qid": "logs_viewers",
+      "action": "set",
+      "value": "admins_all",
+      "reason": "",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 38,
+      "qid": "ips_blocking",
+      "action": "set",
+      "value": "no",
+      "reason": "",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 39,
+      "qid": "backups",
+      "action": "set",
+      "value": true,
+      "reason": "",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 40,
+      "qid": "backup_admin",
+      "action": "appeared",
+      "value": null,
+      "reason": "условие появления выполнено: «Копии» = да",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 41,
+      "qid": "restore_tested",
+      "action": "appeared",
+      "value": null,
+      "reason": "условие появления выполнено: «Копии» = да",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 42,
+      "qid": "rpo_minutes",
+      "action": "appeared",
+      "value": null,
+      "reason": "условие появления выполнено: «Копии» = да",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 43,
+      "qid": "rto_minutes",
+      "action": "appeared",
+      "value": null,
+      "reason": "условие появления выполнено: «Копии» = да",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 44,
+      "qid": "backup_admin",
+      "action": "set",
+      "value": "separate",
+      "reason": "",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 45,
+      "qid": "restore_tested",
+      "action": "set",
+      "value": "yes",
+      "reason": "",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 46,
+      "qid": "rpo_minutes",
+      "action": "set",
+      "value": 1440,
+      "reason": "",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 47,
+      "qid": "rto_minutes",
+      "action": "set",
+      "value": 480,
+      "reason": "",
+      "at": "2026-12-14T10:00:00"
+    }
+  ],
+  "versions": {
+    "draft": {
+      "label": "draft",
+      "based_on": null,
+      "stale": false,
+      "components": [],
+      "connections": [],
+      "flows": [],
+      "identities": [],
+      "permissions": [],
+      "settings": [],
+      "layout": {}
+    },
+    "proposed": {
+      "label": "proposed",
+      "based_on": "ded2c17940f3f491c8cc154529f5844257da119b58299e2ce6a6322f9474df64",
+      "stale": false,
+      "components": [
+        {
+          "id": "G-USER",
+          "type": "external_user",
+          "name": "Пользователь",
+          "zone": "internet",
+          "subzone": null,
+          "props": {},
+          "managed_by": "client",
+          "origin": [
+            "R00"
+          ]
+        },
+        {
+          "id": "G-FW-EXT",
+          "type": "firewall",
+          "name": "Внешний firewall",
+          "zone": "perimeter1",
+          "subzone": null,
+          "props": {
+            "policy": "default deny",
+            "stateful": true
+          },
+          "managed_by": "client",
+          "origin": [
+            "R01"
+          ]
+        },
+        {
+          "id": "G-FW-INT",
+          "type": "firewall",
+          "name": "Внутренний firewall",
+          "zone": "perimeter2",
+          "subzone": null,
+          "props": {
+            "policy": "default deny",
+            "stateful": true
+          },
+          "managed_by": "client",
+          "origin": [
+            "R02"
+          ]
+        },
+        {
+          "id": "G-ADMIN",
+          "type": "admin_user",
+          "name": "Администратор",
+          "zone": "internet",
+          "subzone": null,
+          "props": {},
+          "managed_by": "client",
+          "origin": [
+            "R08"
+          ]
+        },
+        {
+          "id": "G-VPN",
+          "type": "vpn",
+          "name": "VPN-шлюз",
+          "zone": "dmz",
+          "subzone": null,
+          "props": {
+            "audit_log": true,
+            "routes": "только административные цели"
+          },
+          "managed_by": "client",
+          "origin": [
+            "R08"
+          ]
+        },
+        {
+          "id": "G-BACKUP",
+          "type": "backup_storage",
+          "name": "Резервные копии",
+          "zone": "internal",
+          "subzone": "data",
+          "props": {
+            "retention": "неизменяемое удержание"
+          },
+          "managed_by": "client",
+          "origin": [
+            "R18"
+          ]
+        },
+        {
+          "id": "G-WEB",
+          "type": "web_server",
+          "name": "Веб-сервер (статический)",
+          "zone": "dmz",
+          "subzone": null,
+          "props": {},
+          "managed_by": "client",
+          "origin": [
+            "R21"
+          ]
+        },
+        {
+          "id": "G-ADMIN-PANEL",
+          "type": "admin_panel",
+          "name": "Админ-панель",
+          "zone": "internal",
+          "subzone": "mgmt",
+          "props": {
+            "audit_log": true
+          },
+          "managed_by": "client",
+          "origin": [
+            "R22"
+          ]
+        }
+      ],
+      "connections": [
+        {
+          "id": "GC-C-ADMIN-VPN",
+          "src": "G-ADMIN",
+          "dst": "G-VPN",
+          "via": [
+            "G-FW-EXT"
+          ],
+          "transport": "udp",
+          "protocol": "IPsec/IKEv2",
+          "port": 4500,
+          "purpose": "Административный туннель с MFA",
+          "kind": "admin",
+          "data": [
+            "credentials"
+          ],
+          "tls": true,
+          "tls_termination": "G-VPN",
+          "identity": "GI-ID-ADMIN",
+          "basis": "R08"
+        },
+        {
+          "id": "GC-B-WEB",
+          "src": "G-BACKUP",
+          "dst": "G-WEB",
+          "via": [
+            "G-FW-INT"
+          ],
+          "transport": "tcp",
+          "protocol": "SFTP",
+          "port": 22,
+          "purpose": "Копия содержимого сайта",
+          "kind": "backup",
+          "data": [
+            "public_content",
+            "backups"
+          ],
+          "tls": true,
+          "tls_termination": "G-WEB",
+          "identity": "GI-SVC-BACKUP",
+          "basis": "R18"
+        },
+        {
+          "id": "GC-C-USER-WEB",
+          "src": "G-USER",
+          "dst": "G-WEB",
+          "via": [
+            "G-FW-EXT"
+          ],
+          "transport": "tcp",
+          "protocol": "HTTPS",
+          "port": 443,
+          "purpose": "Чтение публичных статей",
+          "kind": "user",
+          "data": [
+            "public_content"
+          ],
+          "tls": true,
+          "tls_termination": "G-WEB",
+          "identity": "GI-ID-VISITOR",
+          "basis": "R21"
+        },
+        {
+          "id": "GC-C-VPN-PANEL",
+          "src": "G-VPN",
+          "dst": "G-ADMIN-PANEL",
+          "via": [
+            "G-FW-INT"
+          ],
+          "transport": "tcp",
+          "protocol": "HTTPS",
+          "port": 443,
+          "purpose": "Работа администратора в панели",
+          "kind": "admin",
+          "data": [
+            "credentials",
+            "public_content"
+          ],
+          "tls": true,
+          "tls_termination": "G-ADMIN-PANEL",
+          "identity": "GI-ID-ADMIN",
+          "basis": "R22"
+        },
+        {
+          "id": "GC-C-PANEL-WEB",
+          "src": "G-ADMIN-PANEL",
+          "dst": "G-WEB",
+          "via": [
+            "G-FW-INT"
+          ],
+          "transport": "tcp",
+          "protocol": "SFTP",
+          "port": 22,
+          "purpose": "Публикация статьи на веб-сервер",
+          "kind": "service",
+          "data": [
+            "public_content"
+          ],
+          "tls": true,
+          "tls_termination": "G-WEB",
+          "identity": "GI-ID-ADMIN",
+          "basis": "R22"
+        }
+      ],
+      "flows": [
+        {
+          "id": "GF-F-ARTICLE",
+          "name": "Статья: админ-панель → веб-сервер → читатель",
+          "data": [
+            "public_content"
+          ],
+          "path": [
+            "GC-C-PANEL-WEB",
+            "GC-C-USER-WEB"
+          ],
+          "purpose": "Публикация и чтение статьи",
+          "protection": "Публикация только по административному пути, TLS для читателя",
+          "basis": "R21"
+        }
+      ],
+      "identities": [
+        {
+          "id": "GI-ID-VISITOR",
+          "name": "Анонимный посетитель",
+          "kind": "user",
+          "component": "G-USER",
+          "mfa": null,
+          "expires": null,
+          "origin": [
+            "R00"
+          ]
+        },
+        {
+          "id": "GI-ID-ADMIN",
+          "name": "Персональная учётная запись администратора",
+          "kind": "admin",
+          "component": "G-ADMIN",
+          "mfa": true,
+          "expires": null,
+          "origin": [
+            "R08"
+          ]
+        },
+        {
+          "id": "GI-SVC-BACKUP",
+          "name": "Сервисная идентичность контура копий",
+          "kind": "service",
+          "component": "G-BACKUP",
+          "mfa": null,
+          "expires": null,
+          "origin": [
+            "R18"
+          ]
+        },
+        {
+          "id": "GI-ID-BACKUP-ADMIN",
+          "name": "Отдельная учётная запись администратора копий",
+          "kind": "admin",
+          "component": "G-BACKUP",
+          "mfa": true,
+          "expires": null,
+          "origin": [
+            "R18"
+          ]
+        }
+      ],
+      "permissions": [
+        {
+          "id": "GP-P-VISITOR-CONTENT",
+          "identity": "GI-ID-VISITOR",
+          "operation": "read",
+          "object": "public_content",
+          "scope": "all",
+          "note": "Публичный контент доступен всем",
+          "basis": "R00"
+        },
+        {
+          "id": "GP-P-BACKUP-DELETE",
+          "identity": "GI-ID-BACKUP-ADMIN",
+          "operation": "delete",
+          "object": "G-BACKUP",
+          "scope": "all",
+          "note": "Удаление копий только отдельной ролью с MFA",
+          "basis": "R18"
+        }
+      ],
+      "settings": [
+        "MFA обязательна для персональных административных учётных записей",
+        "Критичные исправления устанавливаются в течение 72 часов; инвентаризация компонентов с владельцем"
+      ],
+      "layout": {
+        "G-USER": {
+          "x": 120,
+          "y": 116
+        },
+        "G-FW-EXT": {
+          "x": 320,
+          "y": 116
+        },
+        "G-FW-INT": {
+          "x": 740,
+          "y": 116
+        },
+        "G-ADMIN": {
+          "x": 120,
+          "y": 194
+        },
+        "G-VPN": {
+          "x": 530,
+          "y": 116
+        },
+        "G-BACKUP": {
+          "x": 925,
+          "y": 304
+        },
+        "G-WEB": {
+          "x": 530,
+          "y": 194
+        },
+        "G-ADMIN-PANEL": {
+          "x": 925,
+          "y": 506
+        }
+      },
+      "rules_version": "1.0"
+    },
+    "final": {
+      "label": "final",
+      "based_on": "ded2c17940f3f491c8cc154529f5844257da119b58299e2ce6a6322f9474df64",
+      "stale": false,
+      "components": [
+        {
+          "id": "G-USER",
+          "type": "external_user",
+          "name": "Пользователь",
+          "zone": "internet",
+          "subzone": null,
+          "props": {},
+          "managed_by": "client",
+          "origin": [
+            "R00"
+          ]
+        },
+        {
+          "id": "G-FW-EXT",
+          "type": "firewall",
+          "name": "Внешний firewall",
+          "zone": "perimeter1",
+          "subzone": null,
+          "props": {
+            "policy": "default deny",
+            "stateful": true
+          },
+          "managed_by": "client",
+          "origin": [
+            "R01"
+          ]
+        },
+        {
+          "id": "G-FW-INT",
+          "type": "firewall",
+          "name": "Внутренний firewall",
+          "zone": "perimeter2",
+          "subzone": null,
+          "props": {
+            "policy": "default deny",
+            "stateful": true
+          },
+          "managed_by": "client",
+          "origin": [
+            "R02"
+          ]
+        },
+        {
+          "id": "G-ADMIN",
+          "type": "admin_user",
+          "name": "Администратор",
+          "zone": "internet",
+          "subzone": null,
+          "props": {},
+          "managed_by": "client",
+          "origin": [
+            "R08"
+          ]
+        },
+        {
+          "id": "G-VPN",
+          "type": "vpn",
+          "name": "VPN-шлюз",
+          "zone": "dmz",
+          "subzone": null,
+          "props": {
+            "audit_log": true,
+            "routes": "только административные цели"
+          },
+          "managed_by": "client",
+          "origin": [
+            "R08"
+          ]
+        },
+        {
+          "id": "G-BACKUP",
+          "type": "backup_storage",
+          "name": "Резервные копии",
+          "zone": "internal",
+          "subzone": "data",
+          "props": {
+            "retention": "неизменяемое удержание"
+          },
+          "managed_by": "client",
+          "origin": [
+            "R18"
+          ]
+        },
+        {
+          "id": "G-WEB",
+          "type": "web_server",
+          "name": "Веб-сервер (статический)",
+          "zone": "dmz",
+          "subzone": null,
+          "props": {},
+          "managed_by": "client",
+          "origin": [
+            "R21"
+          ]
+        },
+        {
+          "id": "G-ADMIN-PANEL",
+          "type": "admin_panel",
+          "name": "Админ-панель",
+          "zone": "internal",
+          "subzone": "mgmt",
+          "props": {
+            "audit_log": true
+          },
+          "managed_by": "client",
+          "origin": [
+            "R22"
+          ]
+        }
+      ],
+      "connections": [
+        {
+          "id": "GC-C-ADMIN-VPN",
+          "src": "G-ADMIN",
+          "dst": "G-VPN",
+          "via": [
+            "G-FW-EXT"
+          ],
+          "transport": "udp",
+          "protocol": "IPsec/IKEv2",
+          "port": 4500,
+          "purpose": "Административный туннель с MFA",
+          "kind": "admin",
+          "data": [
+            "credentials"
+          ],
+          "tls": true,
+          "tls_termination": "G-VPN",
+          "identity": "GI-ID-ADMIN",
+          "basis": "R08"
+        },
+        {
+          "id": "GC-B-WEB",
+          "src": "G-BACKUP",
+          "dst": "G-WEB",
+          "via": [
+            "G-FW-INT"
+          ],
+          "transport": "tcp",
+          "protocol": "SFTP",
+          "port": 22,
+          "purpose": "Копия содержимого сайта",
+          "kind": "backup",
+          "data": [
+            "public_content",
+            "backups"
+          ],
+          "tls": true,
+          "tls_termination": "G-WEB",
+          "identity": "GI-SVC-BACKUP",
+          "basis": "R18"
+        },
+        {
+          "id": "GC-C-USER-WEB",
+          "src": "G-USER",
+          "dst": "G-WEB",
+          "via": [
+            "G-FW-EXT"
+          ],
+          "transport": "tcp",
+          "protocol": "HTTPS",
+          "port": 443,
+          "purpose": "Чтение публичных статей",
+          "kind": "user",
+          "data": [
+            "public_content"
+          ],
+          "tls": true,
+          "tls_termination": "G-WEB",
+          "identity": "GI-ID-VISITOR",
+          "basis": "R21"
+        },
+        {
+          "id": "GC-C-VPN-PANEL",
+          "src": "G-VPN",
+          "dst": "G-ADMIN-PANEL",
+          "via": [
+            "G-FW-INT"
+          ],
+          "transport": "tcp",
+          "protocol": "HTTPS",
+          "port": 443,
+          "purpose": "Работа администратора в панели",
+          "kind": "admin",
+          "data": [
+            "credentials",
+            "public_content"
+          ],
+          "tls": true,
+          "tls_termination": "G-ADMIN-PANEL",
+          "identity": "GI-ID-ADMIN",
+          "basis": "R22"
+        },
+        {
+          "id": "GC-C-PANEL-WEB",
+          "src": "G-ADMIN-PANEL",
+          "dst": "G-WEB",
+          "via": [
+            "G-FW-INT"
+          ],
+          "transport": "tcp",
+          "protocol": "SFTP",
+          "port": 22,
+          "purpose": "Публикация статьи на веб-сервер",
+          "kind": "service",
+          "data": [
+            "public_content"
+          ],
+          "tls": true,
+          "tls_termination": "G-WEB",
+          "identity": "GI-ID-ADMIN",
+          "basis": "R22"
+        }
+      ],
+      "flows": [
+        {
+          "id": "GF-F-ARTICLE",
+          "name": "Статья: админ-панель → веб-сервер → читатель",
+          "data": [
+            "public_content"
+          ],
+          "path": [
+            "GC-C-PANEL-WEB",
+            "GC-C-USER-WEB"
+          ],
+          "purpose": "Публикация и чтение статьи",
+          "protection": "Публикация только по административному пути, TLS для читателя",
+          "basis": "R21"
+        }
+      ],
+      "identities": [
+        {
+          "id": "GI-ID-VISITOR",
+          "name": "Анонимный посетитель",
+          "kind": "user",
+          "component": "G-USER",
+          "mfa": null,
+          "expires": null,
+          "origin": [
+            "R00"
+          ]
+        },
+        {
+          "id": "GI-ID-ADMIN",
+          "name": "Персональная учётная запись администратора",
+          "kind": "admin",
+          "component": "G-ADMIN",
+          "mfa": true,
+          "expires": null,
+          "origin": [
+            "R08"
+          ]
+        },
+        {
+          "id": "GI-SVC-BACKUP",
+          "name": "Сервисная идентичность контура копий",
+          "kind": "service",
+          "component": "G-BACKUP",
+          "mfa": null,
+          "expires": null,
+          "origin": [
+            "R18"
+          ]
+        },
+        {
+          "id": "GI-ID-BACKUP-ADMIN",
+          "name": "Отдельная учётная запись администратора копий",
+          "kind": "admin",
+          "component": "G-BACKUP",
+          "mfa": true,
+          "expires": null,
+          "origin": [
+            "R18"
+          ]
+        }
+      ],
+      "permissions": [
+        {
+          "id": "GP-P-VISITOR-CONTENT",
+          "identity": "GI-ID-VISITOR",
+          "operation": "read",
+          "object": "public_content",
+          "scope": "all",
+          "note": "Публичный контент доступен всем",
+          "basis": "R00"
+        },
+        {
+          "id": "GP-P-BACKUP-DELETE",
+          "identity": "GI-ID-BACKUP-ADMIN",
+          "operation": "delete",
+          "object": "G-BACKUP",
+          "scope": "all",
+          "note": "Удаление копий только отдельной ролью с MFA",
+          "basis": "R18"
+        }
+      ],
+      "settings": [
+        "MFA обязательна для персональных административных учётных записей",
+        "Критичные исправления устанавливаются в течение 72 часов; инвентаризация компонентов с владельцем"
+      ],
+      "layout": {
+        "G-USER": {
+          "x": 120,
+          "y": 116
+        },
+        "G-FW-EXT": {
+          "x": 320,
+          "y": 116
+        },
+        "G-FW-INT": {
+          "x": 740,
+          "y": 116
+        },
+        "G-ADMIN": {
+          "x": 120,
+          "y": 194
+        },
+        "G-VPN": {
+          "x": 530,
+          "y": 116
+        },
+        "G-BACKUP": {
+          "x": 925,
+          "y": 304
+        },
+        "G-WEB": {
+          "x": 530,
+          "y": 194
+        },
+        "G-ADMIN-PANEL": {
+          "x": 925,
+          "y": 506
+        }
+      }
+    }
+  },
+  "decisions": [
+    {
+      "id": "D-R00",
+      "rule": "R00",
+      "title": "Участники и их идентичности",
+      "status": "applied",
+      "principle": "least_privilege",
+      "answers": [
+        {
+          "question": "user_groups",
+          "topic": "Кто подключается",
+          "answer": "Анонимные посетители, Администраторы"
+        },
+        {
+          "question": "contractor_access",
+          "topic": "Подрядчик",
+          "answer": "нет"
+        }
+      ],
+      "requirement": "Каждая группа пользователей изображается отдельным внешним участником со своей идентичностью.",
+      "elements": [
+        "G-USER",
+        "GP-P-VISITOR-CONTENT"
+      ],
+      "effect": "Отдельные идентичности позволяют выдавать права по задачам и различать действия в журнале.",
+      "limitation": "Участник во внешней среде не контролируется: его устройство и канал считаются недоверенными.",
+      "check": "У каждого внешнего участника есть идентичность, и по ней выданы только нужные операции.",
+      "source": "Лекция, разделы 01 и 06",
+      "owner": "Владелец сервиса",
+      "reason": ""
+    },
+    {
+      "id": "D-R01",
+      "rule": "R01",
+      "title": "Контролируемая публичная точка входа",
+      "status": "applied",
+      "principle": "deny",
+      "answers": [
+        {
+          "question": "public_web",
+          "topic": "Доступ из интернета",
+          "answer": "да"
+        },
+        {
+          "question": "hosting",
+          "topic": "Размещение",
+          "answer": "IaaS (арендуемые ВМ)"
+        },
+        {
+          "question": "dynamic_input",
+          "topic": "HTTP и ввод",
+          "answer": "нет"
+        }
+      ],
+      "requirement": "Публичный HTTP-вход проходит через внешний firewall с запретом по умолчанию и завершается на узле в DMZ.",
+      "elements": [
+        "G-FW-EXT"
+      ],
+      "effect": "Из Internet разрешён только TCP 443 к веб-входу; все прочие входящие соединения запрещены. Захват веб-входа не даёт прямого доступа к данным.",
+      "limitation": "Firewall не видит содержимого разрешённого соединения на порту 443; веб-вход сохраняет все связи, разрешённые ему.",
+      "check": "Сканирование извне: открыт только 443 веб-входа; Internet → БД и Internet → SSH отклоняются.",
+      "source": "Лекция, разделы 02–04; NIST SP 800-41",
+      "owner": "Сетевой администратор",
+      "reason": ""
+    },
+    {
+      "id": "D-R02",
+      "rule": "R02",
+      "title": "Внутренний периметр между DMZ и Internal",
+      "status": "applied",
+      "principle": "deny",
+      "answers": [
+        {
+          "question": "public_web",
+          "topic": "Доступ из интернета",
+          "answer": "да"
+        },
+        {
+          "question": "hosting",
+          "topic": "Размещение",
+          "answer": "IaaS (арендуемые ВМ)"
+        }
+      ],
+      "requirement": "Переход DMZ → Internal контролируется отдельными правилами: только конкретные пары «источник → сервис:порт».",
+      "elements": [
+        "G-FW-INT"
+      ],
+      "effect": "Внутренний firewall пропускает веб-вход только к API, а не «всё из DMZ»; захваченный узел DMZ не достигает БД, копий и bastion.",
+      "limitation": "Разрешённые связи остаются доступны захваченному узлу; правило не проверяет содержимое запросов.",
+      "check": "С веб-входа соединение к БД:5432 и bastion:22 отклоняется, к API:443 проходит.",
+      "source": "Лекция, раздел 02 (эксперимент «Радиус поражения»)",
+      "owner": "Сетевой администратор",
+      "reason": ""
+    },
+    {
+      "id": "D-R03",
+      "rule": "R03",
+      "title": "WAF для HTTP-запросов с пользовательским вводом",
+      "status": "excluded",
+      "principle": "deny",
+      "answers": [
+        {
+          "question": "public_web",
+          "topic": "Доступ из интернета",
+          "answer": "да"
+        },
+        {
+          "question": "dynamic_input",
+          "topic": "HTTP и ввод",
+          "answer": "нет"
+        },
+        {
+          "question": "tls_termination",
+          "topic": "TLS",
+          "answer": "На веб-входе / WAF (перед приложением)"
+        }
+      ],
+      "requirement": "Публичные HTTP-запросы с вводом проверяются WAF после завершения TLS.",
+      "elements": [],
+      "effect": "WAF блокирует известные шаблоны SQL-инъекций и XSS до приложения и сокращает число атак, дошедших до кода.",
+      "limitation": "WAF не знает владельца объекта и не заменяет параметризацию; возможны пропуски закодированных атак и ложные срабатывания.",
+      "check": "Запрос с ' OR 1=1 блокируется, законный поиск проходит; TLS завершается на WAF/веб-входе.",
+      "source": "Лекция, разделы 03 и 08; OWASP CRS",
+      "owner": "Ответственный за ИБ и администратор веб-входа",
+      "reason": "Сервер не обрабатывает пользовательский ввод (статические страницы): WAF нечего анализировать, а подмена содержимого предотвращается отдельным путём публикации."
+    },
+    {
+      "id": "D-R04",
+      "rule": "R04",
+      "title": "Защита от перегрузки у провайдера",
+      "status": "excluded",
+      "principle": "recovery",
+      "answers": [
+        {
+          "question": "public_web",
+          "topic": "Доступ из интернета",
+          "answer": "да"
+        },
+        {
+          "question": "availability",
+          "topic": "Доступность",
+          "answer": "Допустим кратковременный простой"
+        }
+      ],
+      "requirement": "Критичная доступность публичной части обеспечивается очисткой трафика у провайдера и лимитами на веб-входе.",
+      "elements": [],
+      "effect": "Объёмная атака отфильтровывается до внешнего канала, прикладная — ограничением частоты.",
+      "limitation": "При очень большой атаке доступность зависит от договора с провайдером; жёсткие лимиты задевают клиентов за общим NAT.",
+      "check": "Нагрузочный тест: законные запросы обслуживаются при превышении лимита отдельным источником.",
+      "source": "Лекция, раздел 03",
+      "owner": "Владелец сервиса (договор с провайдером Anti-DDoS)",
+      "reason": "Владелец допускает кратковременный простой: отдельная услуга очистки трафика не обоснована."
+    },
+    {
+      "id": "D-R05",
+      "rule": "R05",
+      "title": "Приложение во внутреннем контуре с сервисной идентичностью",
+      "status": "excluded",
+      "principle": "least_privilege",
+      "answers": [
+        {
+          "question": "dynamic_input",
+          "topic": "HTTP и ввод",
+          "answer": "нет"
+        },
+        {
+          "question": "public_ops",
+          "topic": "Публичные операции",
+          "answer": "Чтение публичного контента"
+        }
+      ],
+      "requirement": "Бизнес-операции выполняет приложение в Internal под собственной сервисной идентичностью.",
+      "elements": [],
+      "effect": "Веб-вход передаёт операцию API по TLS; API проверяет сессию, токен и право на операцию.",
+      "limitation": "Ошибки кода приложения (инъекции, объектная авторизация) сегментацией не исправляются.",
+      "check": "Веб-вход → API:443 проходит с сервисной идентичностью; прямые вызовы API из Internet отклоняются.",
+      "source": "Лекция, разделы 04 и 06",
+      "owner": "Ведущий разработчик",
+      "reason": "Нет серверной обработки ввода: приложение не требуется."
+    },
+    {
+      "id": "D-R06",
+      "rule": "R06",
+      "title": "База данных в Internal, доступ только роли приложения",
+      "status": "excluded",
+      "principle": "least_privilege",
+      "answers": [
+        {
+          "question": "has_db",
+          "topic": "Хранение",
+          "answer": "нет"
+        },
+        {
+          "question": "data_categories",
+          "topic": "Данные и активы",
+          "answer": "Публичный контент, Учётные данные (пароли), Журналы событий, Резервные копии"
+        }
+      ],
+      "requirement": "БД размещается в подзоне данных и принимает соединения только от приложения его ограниченной ролью.",
+      "elements": [],
+      "effect": "Internet → БД запрещено; роль приложения читает и пишет только свои таблицы, без прав на схему, удаление всей базы и копии.",
+      "limitation": "Данные, доступные роли приложения, остаются под угрозой при ошибке кода, даже если роль ограничена.",
+      "check": "Internet → БД:5432 отклоняется; приложение → БД:5432 проходит; роль приложения не может DROP и чтение таблиц других сервисов.",
+      "source": "Лекция, разделы 02, 04, 06 и 08",
+      "owner": "Администратор БД",
+      "reason": "Ресурс не хранит изменяемых записей в собственной БД."
+    },
+    {
+      "id": "D-R07",
+      "rule": "R07",
+      "title": "Объектная авторизация: только свои записи",
+      "status": "excluded",
+      "principle": "data_protection",
+      "answers": [
+        {
+          "question": "public_ops",
+          "topic": "Публичные операции",
+          "answer": "Чтение публичного контента"
+        }
+      ],
+      "requirement": "Операции с записями выполняются только над записями, принадлежащими пользователю (scope = own).",
+      "elements": [],
+      "effect": "Приложение сверяет владельца записи с идентичностью из сессии на каждой операции; чужая запись отклоняется даже через разрешённый API.",
+      "limitation": "Защищает от чтения чужих записей, но не от действий захваченной учётной записи владельца над её собственными данными.",
+      "check": "Запрос своей записи → 200, чужой → 403 (сценарий S09).",
+      "source": "Лекция, разделы 04 и 06",
+      "owner": "Ведущий разработчик",
+      "reason": "Пользователи не работают с личными записями."
+    },
+    {
+      "id": "D-R08",
+      "rule": "R08",
+      "title": "Отдельный административный вход через VPN",
+      "status": "applied",
+      "principle": "admin_separation",
+      "answers": [
+        {
+          "question": "remote_admin",
+          "topic": "Администрирование",
+          "answer": "Через VPN"
+        },
+        {
+          "question": "admin_source",
+          "topic": "Администрирование: источник",
+          "answer": "Из дома / любой сети"
+        },
+        {
+          "question": "vpn_auth",
+          "topic": "Администрирование: аутентификация VPN",
+          "answer": "Персональный сертификат + MFA"
+        }
+      ],
+      "requirement": "Удалённое администрирование идёт по отдельному каналу: VPN-шлюз в DMZ, из туннеля доступны только административные цели.",
+      "elements": [
+        "G-ADMIN",
+        "G-VPN",
+        "GC-C-ADMIN-VPN"
+      ],
+      "effect": "Админ-интерфейсы не публикуются в интернет; после входа в туннель разрешены только bastion или админ-панель, а не вся сеть.",
+      "limitation": "VPN защищает канал, но не устройство администратора; заражённый ноутбук пользуется тем же туннелем.",
+      "check": "Админ-панель и SSH недоступны из Internet; из VPN доступен только перечень административных целей.",
+      "source": "Лекция, разделы 02–03; NIST SP 800-77",
+      "owner": "Сетевой администратор",
+      "reason": ""
+    },
+    {
+      "id": "D-R09",
+      "rule": "R09",
+      "title": "MFA для административных и сервисных входов извне",
+      "status": "applied",
+      "principle": "admin_separation",
+      "answers": [
+        {
+          "question": "admin_mfa",
+          "topic": "Администрирование: MFA",
+          "answer": "да"
+        },
+        {
+          "question": "remote_admin",
+          "topic": "Администрирование",
+          "answer": "Через VPN"
+        },
+        {
+          "question": "vpn_auth",
+          "topic": "Администрирование: аутентификация VPN",
+          "answer": "Персональный сертификат + MFA"
+        }
+      ],
+      "requirement": "Вход администраторов и подрядчиков требует нескольких независимых факторов.",
+      "elements": [],
+      "effect": "Украденного пароля недостаточно для входа в административный канал.",
+      "limitation": "MFA не защищает от действий на уже заражённом устройстве во время сессии и не исправляет ошибки авторизации приложения.",
+      "check": "Вход в VPN/bastion только паролем отклоняется; журнал входов содержит второй фактор.",
+      "source": "Лекция, раздел 12 (кейс «Личный блог»); NIST SP 800-207",
+      "owner": "Ответственный за ИБ",
+      "reason": ""
+    },
+    {
+      "id": "D-R10",
+      "rule": "R10",
+      "title": "Bastion для администрирования серверов и БД",
+      "status": "excluded",
+      "principle": "admin_separation",
+      "answers": [
+        {
+          "question": "admin_targets",
+          "topic": "Администрирование: цели",
+          "answer": "Содержимое (админ-панель)"
+        },
+        {
+          "question": "remote_admin",
+          "topic": "Администрирование",
+          "answer": "Через VPN"
+        }
+      ],
+      "requirement": "SSH к серверам и административный доступ к БД возможны только с bastion, с записью сессий.",
+      "elements": [],
+      "effect": "Bastion даёт доступ к конкретным целям по персональной учётной записи и журналирует команды; прямой SSH из VPN и Internet запрещён.",
+      "limitation": "Захват bastion даёт доступ ко всем административным целям — нужен минимум ПО и короткоживущие учётные данные; нужен резервный путь управления.",
+      "check": "SSH к серверу приложения из VPN напрямую отклоняется, через bastion проходит; сессия есть в журнале.",
+      "source": "Лекция, разделы 03–04 (эксперимент «Контракт соединения»)",
+      "owner": "Системный администратор",
+      "reason": "Удалённо администрируется только содержимое через админ-панель — доступа к ОС и БД извне нет."
+    },
+    {
+      "id": "D-R11",
+      "rule": "R11",
+      "title": "Доступ подрядчика: срок, конкретные цели, отзыв",
+      "status": "excluded",
+      "principle": "admin_separation",
+      "answers": [
+        {
+          "question": "contractor_access",
+          "topic": "Подрядчик",
+          "answer": "нет"
+        }
+      ],
+      "requirement": "Подрядчик входит через VPN и bastion с MFA по персональной учётной записи, только к нужным системам и на срок договора.",
+      "elements": [],
+      "effect": "Срок действия и процедура отзыва (включая токены и ключи) прекращают доступ после окончания договора.",
+      "limitation": "В пределах выданных целей подрядчик действует как администратор; контроль — по записи сессий.",
+      "check": "После даты окончания договора вход подрядчика отклоняется; учётной записи нет в списке активных.",
+      "source": "Лекция, раздел 06",
+      "owner": "Владелец сервиса и ответственный за ИБ",
+      "reason": "Доступ подрядчику не нужен."
+    },
+    {
+      "id": "D-R12",
+      "rule": "R12",
+      "title": "Хранилище секретов для ключей интеграций",
+      "status": "excluded",
+      "principle": "data_protection",
+      "answers": [
+        {
+          "question": "integrations",
+          "topic": "Интеграции",
+          "answer": "Нет интеграций"
+        }
+      ],
+      "requirement": "Извлекаемые ключи интеграций хранятся в хранилище секретов и выдаются только сервисной идентичности приложения.",
+      "elements": [],
+      "effect": "Ключ не лежит в коде и конфигурационных файлах; обращения журналируются, ключ ротируется.",
+      "limitation": "Приложение, которому выдан ключ, может им воспользоваться: захват приложения даёт возможность операций от его имени.",
+      "check": "Поиск секретов в репозитории ничего не находит; ключ читает только svc_app, обращения видны в журнале.",
+      "source": "Лекция, разделы 05 и 09; OWASP Secrets Management",
+      "owner": "Ведущий разработчик и ответственный за ИБ",
+      "reason": "Нет внешних интеграций с ключами, которые приложению нужно извлекать."
+    },
+    {
+      "id": "D-R13",
+      "rule": "R13",
+      "title": "Внешний платёжный шлюз с токенизацией и callback",
+      "status": "excluded",
+      "principle": "data_protection",
+      "answers": [
+        {
+          "question": "integrations",
+          "topic": "Интеграции",
+          "answer": "Нет интеграций"
+        }
+      ],
+      "requirement": "Платёж выполняет внешний шлюз; сервис хранит только токен и статус. Callback шлюза — отдельное входящее соединение с обоснованием.",
+      "elements": [],
+      "effect": "Данные карт не попадают в систему; уведомление о статусе проходит тот же контролируемый вход, что и пользователи.",
+      "limitation": "Утечка ключа интеграции позволяет выполнять операции от имени магазина; доступность оплаты зависит от поставщика.",
+      "check": "В БД нет номеров карт; callback с неверной подписью отклоняется.",
+      "source": "Лекция, разделы 04–05",
+      "owner": "Ведущий разработчик",
+      "reason": "Сервис не принимает платежи через внешний шлюз."
+    },
+    {
+      "id": "D-R14",
+      "rule": "R14",
+      "title": "Карантин и изолированная обработка загружаемых файлов",
+      "status": "excluded",
+      "principle": "least_privilege",
+      "answers": [
+        {
+          "question": "file_upload",
+          "topic": "Загрузка файлов",
+          "answer": "нет"
+        }
+      ],
+      "requirement": "Загруженный файл попадает в карантин; обработчик изолирован и не имеет доступа к БД, секретам и интернету.",
+      "elements": [],
+      "effect": "Тип определяется по содержимому, размер ограничен; публикуется только проверенный результат под новым именем.",
+      "limitation": "Уязвимость парсера всё равно даёт атакующему права обработчика — их ограничивают карантином и публичным хранилищем.",
+      "check": "Файл .jpg со скриптом внутри отклоняется; из обработчика соединение к БД и в интернет отклоняется.",
+      "source": "Лекция, разделы 05 и 12; OWASP File Upload",
+      "owner": "Ведущий разработчик",
+      "reason": "Файлы не загружаются: карантин и обработчик не нужны."
+    },
+    {
+      "id": "D-R15",
+      "rule": "R15",
+      "title": "Централизованный журнал и корреляция (SIEM)",
+      "status": "excluded",
+      "principle": "observability",
+      "answers": [
+        {
+          "question": "logs_viewers",
+          "topic": "Журналы",
+          "answer": "Все администраторы"
+        },
+        {
+          "question": "data_categories",
+          "topic": "Данные и активы",
+          "answer": "Публичный контент, Учётные данные (пароли), Журналы событий, Резервные копии"
+        }
+      ],
+      "requirement": "Журналы веб-входа, приложения, административного пути и БД передаются в SIEM по отдельному каналу; для правил корреляции назначена реакция.",
+      "elements": [],
+      "effect": "События связываются по времени, идентичности и correlation_id; значимые административные операции проверяемы.",
+      "limitation": "Оповещение без реакции не блокирует атаку; источник, не подключённый к SIEM, — слепая зона; пароли и токены в журнал не пишутся.",
+      "check": "Тестовая серия «вход сервисной учётной записи + чтение чужой таблицы» вызывает оповещение и назначенную реакцию.",
+      "source": "Лекция, разделы 03 и 09; NIST SP 800-92",
+      "owner": "Ответственный за ИБ (мониторинг)",
+      "reason": "Журналы регулярно никто не анализирует централизованно: SIEM без ответственного за реакцию не даёт эффекта; ведутся локальные журналы."
+    },
+    {
+      "id": "D-R16",
+      "rule": "R16",
+      "title": "IDS — наблюдение за переходом в Internal",
+      "status": "excluded",
+      "principle": "observability",
+      "answers": [
+        {
+          "question": "public_web",
+          "topic": "Доступ из интернета",
+          "answer": "да"
+        },
+        {
+          "question": "data_categories",
+          "topic": "Данные и активы",
+          "answer": "Публичный контент, Учётные данные (пароли), Журналы событий, Резервные копии"
+        }
+      ],
+      "requirement": "Сенсор IDS получает копию трафика на переходе DMZ → Internal и передаёт оповещения в SIEM.",
+      "elements": [],
+      "effect": "IDS наблюдает, а не стоит на пути: обнаруживает признаки атаки на сегменте с чувствительными данными.",
+      "limitation": "Не блокирует; в TLS видит только метаданные; East–West внутри Internal мимо сенсора не проходит.",
+      "check": "Тестовая сигнатура на сегменте порождает событие в SIEM.",
+      "source": "Лекция, раздел 03; NIST SP 800-94",
+      "owner": "Ответственный за ИБ (мониторинг)",
+      "reason": "Нет чувствительных данных за публичным входом или нет SIEM, куда передавать оповещения."
+    },
+    {
+      "id": "D-R17",
+      "rule": "R17",
+      "title": "IPS на пути к внутреннему контуру с выбранным поведением при отказе",
+      "status": "excluded",
+      "principle": "deny",
+      "answers": [
+        {
+          "question": "ips_blocking",
+          "topic": "Автоматическая блокировка",
+          "answer": "Нет, только обнаружение"
+        }
+      ],
+      "requirement": "IPS включается в разрыв перед Internal; поведение при отказе задано владельцем.",
+      "elements": [],
+      "effect": "Атака по сигнатуре блокируется на пути к приложению; при отказе устройства действует выбранный режим.",
+      "limitation": "Ложное срабатывание прерывает законную операцию; без резервирования IPS — точка отказа.",
+      "check": "Тестовая атака блокируется; при выключении IPS трафик ведёт себя согласно fail-open/fail-closed.",
+      "source": "Лекция, раздел 03; NIST SP 800-94",
+      "owner": "Ответственный за ИБ и сетевой администратор",
+      "reason": "Владелец выбрал только обнаружение: автоматическая блокировка рискует прервать законные операции (например, оформление заказа)."
+    },
+    {
+      "id": "D-R18",
+      "rule": "R18",
+      "title": "Независимые копии с изолированным управлением",
+      "status": "applied",
+      "principle": "recovery",
+      "answers": [
+        {
+          "question": "backups",
+          "topic": "Копии",
+          "answer": "да"
+        },
+        {
+          "question": "backup_admin",
+          "topic": "Копии: кто может удалить",
+          "answer": "Только отдельная учётная запись / копии неизменяемы"
+        },
+        {
+          "question": "restore_tested",
+          "topic": "Копии: проверка восстановления",
+          "answer": "Да, есть протокол"
+        },
+        {
+          "question": "rpo_minutes",
+          "topic": "Копии: RPO",
+          "answer": "1440"
+        },
+        {
+          "question": "rto_minutes",
+          "topic": "Копии: RTO",
+          "answer": "480"
+        }
+      ],
+      "requirement": "Копии снимает контур копий (инициирует сам), удаление копий — только отдельной ролью; восстановление проверяется репетицией.",
+      "elements": [
+        "G-BACKUP",
+        "GC-B-WEB",
+        "GP-P-BACKUP-DELETE"
+      ],
+      "effect": "Захват БД или учётной записи администратора данных не позволяет удалить копии; RPO/RTO подтверждаются измерением.",
+      "limitation": "Копия содержит все данные источника и требует такой же защиты; без репетиции соответствие RTO неизвестно.",
+      "check": "Учётная запись администратора данных не может удалить копию; пробное восстановление в отдельной среде укладывается в RTO.",
+      "source": "Лекция, блок «Последствия и восстановление», раздел 09; NIST SP 800-34",
+      "owner": "Администратор резервного копирования",
+      "reason": ""
+    },
+    {
+      "id": "D-R19",
+      "rule": "R19",
+      "title": "Исходящие связи только к интеграциям",
+      "status": "excluded",
+      "principle": "deny",
+      "answers": [
+        {
+          "question": "integrations",
+          "topic": "Интеграции",
+          "answer": "Нет интеграций"
+        }
+      ],
+      "requirement": "Исходящие соединения разрешены только к адресам нужных интеграций; остальной выход в интернет запрещён.",
+      "elements": [],
+      "effect": "Захваченный компонент не может выгрузить данные на произвольный сервер.",
+      "limitation": "Разрешённая интеграция сама остаётся каналом передачи данных в пределах её назначения.",
+      "check": "Из приложения соединение к произвольному адресу в интернете отклоняется, к адресу интеграции проходит.",
+      "source": "Лекция, раздел 04 (Default deny)",
+      "owner": "Сетевой администратор",
+      "reason": "Внешних интеграций нет: исходящие соединения приложению не нужны."
+    },
+    {
+      "id": "D-R20",
+      "rule": "R20",
+      "title": "Граница поставщика SaaS и настройки клиента",
+      "status": "excluded",
+      "principle": "data_protection",
+      "answers": [
+        {
+          "question": "hosting",
+          "topic": "Размещение",
+          "answer": "IaaS (арендуемые ВМ)"
+        },
+        {
+          "question": "integrations",
+          "topic": "Интеграции",
+          "answer": "Нет интеграций"
+        }
+      ],
+      "requirement": "SaaS изображается за границей поставщика; клиент отвечает за администраторов арендатора, MFA, публичные ссылки, интеграции и экспорт.",
+      "elements": [],
+      "effect": "Внутренние компоненты поставщика не выдаются за управляемые клиентом узлы; проверяются только доступные клиенту настройки.",
+      "limitation": "Недоступность поставщика и затруднённый экспорт клиент не исправит сам — учитывается в договоре и плане восстановления.",
+      "check": "Администратор арендатора входит с MFA; публичные ссылки запрещены политикой; пробный экспорт выполнен.",
+      "source": "Лекция, раздел 07; Microsoft Learn «Shared responsibility»",
+      "owner": "Администратор арендатора SaaS",
+      "reason": "SaaS-сервисы не используются."
+    },
+    {
+      "id": "D-R21",
+      "rule": "R21",
+      "title": "Статический веб-сервер для публичного контента",
+      "status": "applied",
+      "principle": "least_privilege",
+      "answers": [
+        {
+          "question": "public_web",
+          "topic": "Доступ из интернета",
+          "answer": "да"
+        },
+        {
+          "question": "dynamic_input",
+          "topic": "HTTP и ввод",
+          "answer": "нет"
+        }
+      ],
+      "requirement": "Публичный контент отдаёт веб-сервер в DMZ без БД и секретов; публикация — только по административному пути.",
+      "elements": [
+        "G-WEB",
+        "GC-C-USER-WEB"
+      ],
+      "effect": "Захват веб-сервера не даёт учётных данных автора и доступа к админ-панели.",
+      "limitation": "Возможна подмена содержимого (дефейс) — восстанавливается из копии.",
+      "check": "С веб-сервера нет соединений к админ-панели; посетитель не может открыть админ-панель.",
+      "source": "Лекция, раздел 12 (кейс «Личный блог»)",
+      "owner": "Администратор веб-сервера",
+      "reason": ""
+    },
+    {
+      "id": "D-R22",
+      "rule": "R22",
+      "title": "Админ-панель во внутреннем контуре",
+      "status": "applied",
+      "principle": "admin_separation",
+      "answers": [
+        {
+          "question": "admin_targets",
+          "topic": "Администрирование: цели",
+          "answer": "Содержимое (админ-панель)"
+        },
+        {
+          "question": "remote_admin",
+          "topic": "Администрирование",
+          "answer": "Через VPN"
+        }
+      ],
+      "requirement": "Админ-панель размещается в Internal и доступна только из административного канала с MFA; действия журналируются.",
+      "elements": [
+        "G-ADMIN-PANEL",
+        "GC-C-VPN-PANEL",
+        "GC-C-PANEL-WEB"
+      ],
+      "effect": "Посетитель не может обратиться к админ-панели; публикация идёт от панели к публичному узлу.",
+      "limitation": "Захват устройства администратора во время сессии даёт доступ к панели.",
+      "check": "Админ-панель недоступна из Internet и DMZ; из VPN — доступна после MFA; действие публикации есть в журнале.",
+      "source": "Лекция, разделы 02 и 12",
+      "owner": "Ведущий разработчик",
+      "reason": ""
+    },
+    {
+      "id": "D-R23",
+      "rule": "R23",
+      "title": "Чтение чувствительных записей сотрудниками по ролям",
+      "status": "excluded",
+      "principle": "data_protection",
+      "answers": [
+        {
+          "question": "sensitive_readers",
+          "topic": "Читатели чувствительных данных",
+          "answer": "Владелец записи и сотрудники по роли"
+        },
+        {
+          "question": "data_categories",
+          "topic": "Данные и активы",
+          "answer": "Публичный контент, Учётные данные (пароли), Журналы событий, Резервные копии"
+        },
+        {
+          "question": "user_groups",
+          "topic": "Кто подключается",
+          "answer": "Анонимные посетители, Администраторы"
+        }
+      ],
+      "requirement": "Сотрудники читают чувствительные записи через приложение и только в пределах своей роли.",
+      "elements": [],
+      "effect": "Круг читателей ограничен; доступ «всем сотрудникам» заменён ролями с журналом обращений.",
+      "limitation": "Сотрудник с ролью может читать записи своей роли — злоупотребление выявляется по журналу, а не предотвращается.",
+      "check": "Сотрудник роли «доставка» не видит медицинских/платёжных полей; обращения сотрудников есть в журнале.",
+      "source": "Лекция, разделы 05–06",
+      "owner": "Владелец данных",
+      "reason": "Нет сотрудников, работающих с чувствительными записями."
+    },
+    {
+      "id": "D-R24",
+      "rule": "R24",
+      "title": "Владелец обновлений компонентов",
+      "status": "applied",
+      "principle": "recovery",
+      "answers": [
+        {
+          "question": "updates_owner",
+          "topic": "Обновления",
+          "answer": "Назначенный ответственный / команда"
+        }
+      ],
+      "requirement": "У каждого компонента есть владелец обновлений и срок установки критичных исправлений.",
+      "elements": [],
+      "effect": "Уязвимость компонента закрывается в установленный срок, результат проверяется сканированием.",
+      "limitation": "Между публикацией уязвимости и установкой исправления остаётся окно риска.",
+      "check": "Отчёт сканера уязвимостей не содержит критичных уязвимостей старше установленного срока.",
+      "source": "Лекция, раздел 10 (Equifax)",
+      "owner": "Команда эксплуатации",
+      "reason": ""
+    }
+  ],
+  "conflicts": [],
+  "conflict_resolutions": {},
+  "review": {
+    "accepted": [
+      "add:G-USER",
+      "add:G-FW-EXT",
+      "add:G-FW-INT",
+      "add:G-ADMIN",
+      "add:G-VPN",
+      "add:G-BACKUP",
+      "add:G-WEB",
+      "add:G-ADMIN-PANEL",
+      "add:GC-C-ADMIN-VPN",
+      "add:GC-B-WEB",
+      "add:GC-C-USER-WEB",
+      "add:GC-C-VPN-PANEL",
+      "add:GC-C-PANEL-WEB",
+      "add:GI-ID-VISITOR",
+      "add:GI-ID-ADMIN",
+      "add:GI-SVC-BACKUP",
+      "add:GI-ID-BACKUP-ADMIN",
+      "add:GP-P-VISITOR-CONTENT",
+      "add:GP-P-BACKUP-DELETE",
+      "add:GF-F-ARTICLE",
+      "settings"
+    ],
+    "rejected": []
+  },
+  "meta": {
+    "created_at": "2026-12-14T10:00:00",
+    "updated_at": "2026-12-14T20:44:13"
+  }
+}

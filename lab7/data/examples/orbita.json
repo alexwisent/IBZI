@@ -1,0 +1,1350 @@
+{
+  "schema": "archlab.project/1",
+  "id": "PRJ-ORBITA",
+  "name": "Интернет-магазин «Орбита»",
+  "revision": 1,
+  "case": "shop",
+  "purpose": "Интернет-магазин «Орбита»: каталог товаров, оформление и оплата заказов, личный кабинет покупателя с историей заказов",
+  "constraints": [
+    "Бюджет на средства защиты ограничен",
+    "Публичная часть должна работать 24/7, особенно в период распродаж",
+    "Платёжные реквизиты карт не хранятся в системе"
+  ],
+  "users": [
+    {
+      "id": "U1",
+      "name": "Покупатель",
+      "group": "customers",
+      "source": "Internet",
+      "devices": "личный компьютер, смартфон"
+    },
+    {
+      "id": "U2",
+      "name": "Менеджер заказов",
+      "group": "staff",
+      "source": "офис",
+      "devices": "корпоративный ноутбук"
+    },
+    {
+      "id": "U3",
+      "name": "Администратор",
+      "group": "admins",
+      "source": "дом / любая сеть",
+      "devices": "корпоративный ноутбук"
+    },
+    {
+      "id": "U4",
+      "name": "Подрядчик поддержки",
+      "group": "contractors",
+      "source": "сеть подрядчика",
+      "devices": "ноутбук подрядчика"
+    }
+  ],
+  "assets": [
+    {
+      "id": "A1",
+      "name": "Персональные данные покупателей",
+      "owner": "Руководитель отдела продаж",
+      "value": "Доставка и обслуживание заказов",
+      "category": "pii",
+      "properties": [
+        "C",
+        "I"
+      ],
+      "storage": "N6",
+      "readers": "Покупатель — свои; менеджер заказов — по роли",
+      "retention": "3 года после последнего заказа",
+      "impact": "Раскрытие адресов и телефонов, требования 152-ФЗ, потеря доверия"
+    },
+    {
+      "id": "A2",
+      "name": "Заказы и платёжные токены",
+      "owner": "Финансовый директор",
+      "value": "Выручка магазина",
+      "category": "payment",
+      "properties": [
+        "C",
+        "I",
+        "A"
+      ],
+      "storage": "N6",
+      "readers": "Покупатель — свои; сервис заказов",
+      "retention": "5 лет (бухгалтерский учёт)",
+      "impact": "Подмена суммы, повторное списание, споры с покупателями"
+    },
+    {
+      "id": "A3",
+      "name": "Каталог товаров и цены",
+      "owner": "Контент-менеджер",
+      "value": "Продажи",
+      "category": "public_content",
+      "properties": [
+        "I",
+        "A"
+      ],
+      "storage": "N6",
+      "readers": "Все посетители",
+      "retention": "Пока товар продаётся",
+      "impact": "Подмена цены приводит к убыткам"
+    },
+    {
+      "id": "A4",
+      "name": "Учётные данные покупателей (хеши паролей)",
+      "owner": "Администратор",
+      "value": "Вход в личный кабинет",
+      "category": "credentials",
+      "properties": [
+        "C",
+        "I"
+      ],
+      "storage": "N6",
+      "readers": "Только сервис входа",
+      "retention": "До удаления учётной записи",
+      "impact": "Захват учётных записей покупателей"
+    },
+    {
+      "id": "A5",
+      "name": "Ключ платёжного API",
+      "owner": "Администратор",
+      "value": "Проведение платежей",
+      "category": "secrets",
+      "properties": [
+        "C"
+      ],
+      "storage": null,
+      "readers": "Только сервис заказов",
+      "retention": "Ротация раз в 90 дней",
+      "impact": "Операции от имени магазина"
+    },
+    {
+      "id": "A6",
+      "name": "Журналы событий",
+      "owner": "Ответственный за ИБ",
+      "value": "Расследование инцидентов",
+      "category": "logs",
+      "properties": [
+        "I",
+        "A"
+      ],
+      "storage": null,
+      "readers": "Служба ИБ",
+      "retention": "1 год",
+      "impact": "Невозможно установить, кто и что сделал"
+    },
+    {
+      "id": "A7",
+      "name": "Резервные копии БД",
+      "owner": "Администратор",
+      "value": "Восстановление после сбоя",
+      "category": "backups",
+      "properties": [
+        "C",
+        "A"
+      ],
+      "storage": "N8",
+      "readers": "Администратор копий",
+      "retention": "30 дней",
+      "impact": "Невозможность восстановить заказы; копия раскрывает все данные"
+    }
+  ],
+  "answers": {
+    "purpose": {
+      "value": "Интернет-магазин «Орбита»: каталог товаров, оформление и оплата заказов, личный кабинет покупателя с историей заказов",
+      "unknown": false,
+      "status": "active",
+      "seq": 1,
+      "at": "2026-12-14T10:00:00"
+    },
+    "user_groups": {
+      "value": [
+        "visitors",
+        "customers",
+        "staff",
+        "admins",
+        "contractors"
+      ],
+      "unknown": false,
+      "status": "active",
+      "seq": 2,
+      "at": "2026-12-14T10:00:00"
+    },
+    "user_devices": {
+      "value": [
+        "browser_pc",
+        "mobile",
+        "managed"
+      ],
+      "unknown": false,
+      "status": "active",
+      "seq": 4,
+      "at": "2026-12-14T10:00:00"
+    },
+    "public_web": {
+      "value": true,
+      "unknown": false,
+      "status": "active",
+      "seq": 5,
+      "at": "2026-12-14T10:00:00"
+    },
+    "public_ops": {
+      "value": [
+        "read_content",
+        "register_login",
+        "submit_orders",
+        "payment",
+        "personal_records"
+      ],
+      "unknown": false,
+      "status": "active",
+      "seq": 10,
+      "at": "2026-12-14T10:00:00"
+    },
+    "dynamic_input": {
+      "value": true,
+      "unknown": false,
+      "status": "active",
+      "seq": 13,
+      "at": "2026-12-14T10:00:00"
+    },
+    "tls_termination": {
+      "value": "perimeter",
+      "unknown": false,
+      "status": "active",
+      "seq": 14,
+      "at": "2026-12-14T10:00:00"
+    },
+    "availability": {
+      "value": "critical",
+      "unknown": false,
+      "status": "active",
+      "seq": 15,
+      "at": "2026-12-14T10:00:00"
+    },
+    "data_categories": {
+      "value": [
+        "public_content",
+        "credentials",
+        "pii",
+        "payment",
+        "logs",
+        "secrets",
+        "backups"
+      ],
+      "unknown": false,
+      "status": "active",
+      "seq": 16,
+      "at": "2026-12-14T10:00:00"
+    },
+    "sensitive_readers": {
+      "value": "owner_and_roles",
+      "unknown": false,
+      "status": "active",
+      "seq": 20,
+      "at": "2026-12-14T10:00:00"
+    },
+    "retention": {
+      "value": "Заказы и адреса — 3 года после последнего заказа; журналы — 1 год",
+      "unknown": false,
+      "status": "active",
+      "seq": 21,
+      "at": "2026-12-14T10:00:00"
+    },
+    "object_ownership": {
+      "value": true,
+      "unknown": false,
+      "status": "active",
+      "seq": 22,
+      "at": "2026-12-14T10:00:00"
+    },
+    "payment_mode": {
+      "value": "gateway_token",
+      "unknown": false,
+      "status": "active",
+      "seq": 23,
+      "at": "2026-12-14T10:00:00"
+    },
+    "payment_secret": {
+      "value": "config_file",
+      "unknown": false,
+      "status": "active",
+      "seq": 25,
+      "at": "2026-12-14T10:00:00"
+    },
+    "hosting": {
+      "value": "iaas",
+      "unknown": false,
+      "status": "active",
+      "seq": 26,
+      "at": "2026-12-14T10:00:00"
+    },
+    "cloud_owner": {
+      "value": "org_account",
+      "unknown": false,
+      "status": "active",
+      "seq": 28,
+      "at": "2026-12-14T10:00:00"
+    },
+    "integrations": {
+      "value": [
+        "payment_gateway",
+        "email"
+      ],
+      "unknown": false,
+      "status": "active",
+      "seq": 29,
+      "at": "2026-12-14T10:00:00"
+    },
+    "has_db": {
+      "value": true,
+      "unknown": false,
+      "status": "active",
+      "seq": 31,
+      "at": "2026-12-14T10:00:00"
+    },
+    "staff_direct_db": {
+      "value": false,
+      "unknown": false,
+      "status": "active",
+      "seq": 33,
+      "at": "2026-12-14T10:00:00"
+    },
+    "remote_admin": {
+      "value": "browser",
+      "unknown": false,
+      "status": "active",
+      "seq": 34,
+      "at": "2026-12-14T10:00:00"
+    },
+    "browser_admin_filter": {
+      "value": "open",
+      "unknown": false,
+      "status": "active",
+      "seq": 39,
+      "at": "2026-12-14T10:00:00"
+    },
+    "admin_source": {
+      "value": "anywhere",
+      "unknown": false,
+      "status": "active",
+      "seq": 40,
+      "at": "2026-12-14T10:00:00"
+    },
+    "admin_mfa": {
+      "value": false,
+      "unknown": false,
+      "status": "active",
+      "seq": 41,
+      "at": "2026-12-14T10:00:00"
+    },
+    "admin_targets": {
+      "value": [
+        "content",
+        "servers",
+        "database"
+      ],
+      "unknown": false,
+      "status": "active",
+      "seq": 42,
+      "at": "2026-12-14T10:00:00"
+    },
+    "contractor_access": {
+      "value": true,
+      "unknown": false,
+      "status": "active",
+      "seq": 43,
+      "at": "2026-12-14T10:00:00"
+    },
+    "contractor_term": {
+      "value": "fixed_with_revoke",
+      "unknown": false,
+      "status": "active",
+      "seq": 45,
+      "at": "2026-12-14T10:00:00"
+    },
+    "file_upload": {
+      "value": false,
+      "unknown": false,
+      "status": "active",
+      "seq": 46,
+      "at": "2026-12-14T10:00:00"
+    },
+    "egress_limited": {
+      "value": false,
+      "unknown": false,
+      "status": "active",
+      "seq": 47,
+      "at": "2026-12-14T10:00:00"
+    },
+    "updates_owner": {
+      "value": "named_team",
+      "unknown": false,
+      "status": "active",
+      "seq": 48,
+      "at": "2026-12-14T10:00:00"
+    },
+    "logs_viewers": {
+      "value": "security",
+      "unknown": false,
+      "status": "active",
+      "seq": 49,
+      "at": "2026-12-14T10:00:00"
+    },
+    "central_logs": {
+      "value": true,
+      "unknown": false,
+      "status": "active",
+      "seq": 51,
+      "at": "2026-12-14T10:00:00"
+    },
+    "ips_blocking": {
+      "value": "no",
+      "unknown": false,
+      "status": "active",
+      "seq": 52,
+      "at": "2026-12-14T10:00:00"
+    },
+    "backups": {
+      "value": true,
+      "unknown": false,
+      "status": "active",
+      "seq": 53,
+      "at": "2026-12-14T10:00:00"
+    },
+    "backup_admin": {
+      "value": "same_admin",
+      "unknown": false,
+      "status": "active",
+      "seq": 58,
+      "at": "2026-12-14T10:00:00"
+    },
+    "restore_tested": {
+      "value": "no",
+      "unknown": false,
+      "status": "active",
+      "seq": 59,
+      "at": "2026-12-14T10:00:00"
+    },
+    "rpo_minutes": {
+      "value": 15,
+      "unknown": false,
+      "status": "active",
+      "seq": 60,
+      "at": "2026-12-14T10:00:00"
+    },
+    "rto_minutes": {
+      "value": 240,
+      "unknown": false,
+      "status": "active",
+      "seq": 61,
+      "at": "2026-12-14T10:00:00"
+    }
+  },
+  "answer_log": [
+    {
+      "seq": 1,
+      "qid": "purpose",
+      "action": "set",
+      "value": "Интернет-магазин «Орбита»: каталог товаров, оформление и оплата заказов, личный кабинет покупателя с историей заказов",
+      "reason": "",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 2,
+      "qid": "user_groups",
+      "action": "set",
+      "value": [
+        "visitors",
+        "customers",
+        "staff",
+        "admins",
+        "contractors"
+      ],
+      "reason": "",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 3,
+      "qid": "user_devices",
+      "action": "appeared",
+      "value": null,
+      "reason": "условие появления выполнено: получен ответ «Кто подключается»",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 4,
+      "qid": "user_devices",
+      "action": "set",
+      "value": [
+        "browser_pc",
+        "mobile",
+        "managed"
+      ],
+      "reason": "",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 5,
+      "qid": "public_web",
+      "action": "set",
+      "value": true,
+      "reason": "",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 6,
+      "qid": "public_ops",
+      "action": "appeared",
+      "value": null,
+      "reason": "условие появления выполнено: «Доступ из интернета» = да",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 7,
+      "qid": "dynamic_input",
+      "action": "appeared",
+      "value": null,
+      "reason": "условие появления выполнено: «Доступ из интернета» = да",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 8,
+      "qid": "tls_termination",
+      "action": "appeared",
+      "value": null,
+      "reason": "условие появления выполнено: «Доступ из интернета» = да",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 9,
+      "qid": "availability",
+      "action": "appeared",
+      "value": null,
+      "reason": "условие появления выполнено: «Доступ из интернета» = да",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 10,
+      "qid": "public_ops",
+      "action": "set",
+      "value": [
+        "read_content",
+        "register_login",
+        "submit_orders",
+        "payment",
+        "personal_records"
+      ],
+      "reason": "",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 11,
+      "qid": "object_ownership",
+      "action": "appeared",
+      "value": null,
+      "reason": "условие появления выполнено: («Публичные операции» содержит personal_records или «Публичные операции» содержит submit_orders)",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 12,
+      "qid": "payment_mode",
+      "action": "appeared",
+      "value": null,
+      "reason": "условие появления выполнено: («Публичные операции» содержит payment или «Данные и активы» содержит payment)",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 13,
+      "qid": "dynamic_input",
+      "action": "set",
+      "value": true,
+      "reason": "",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 14,
+      "qid": "tls_termination",
+      "action": "set",
+      "value": "perimeter",
+      "reason": "",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 15,
+      "qid": "availability",
+      "action": "set",
+      "value": "critical",
+      "reason": "",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 16,
+      "qid": "data_categories",
+      "action": "set",
+      "value": [
+        "public_content",
+        "credentials",
+        "pii",
+        "payment",
+        "logs",
+        "secrets",
+        "backups"
+      ],
+      "reason": "",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 17,
+      "qid": "sensitive_readers",
+      "action": "appeared",
+      "value": null,
+      "reason": "условие появления выполнено: «Данные и активы» содержит одно из {pii, payment, medical, credentials}",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 18,
+      "qid": "retention",
+      "action": "appeared",
+      "value": null,
+      "reason": "условие появления выполнено: «Данные и активы» содержит одно из {pii, payment, medical, credentials}",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 19,
+      "qid": "ips_blocking",
+      "action": "appeared",
+      "value": null,
+      "reason": "условие появления выполнено: «Данные и активы» содержит одно из {pii, payment, medical, credentials} и «Доступ из интернета» = да",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 20,
+      "qid": "sensitive_readers",
+      "action": "set",
+      "value": "owner_and_roles",
+      "reason": "",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 21,
+      "qid": "retention",
+      "action": "set",
+      "value": "Заказы и адреса — 3 года после последнего заказа; журналы — 1 год",
+      "reason": "",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 22,
+      "qid": "object_ownership",
+      "action": "set",
+      "value": true,
+      "reason": "",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 23,
+      "qid": "payment_mode",
+      "action": "set",
+      "value": "gateway_token",
+      "reason": "",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 24,
+      "qid": "payment_secret",
+      "action": "appeared",
+      "value": null,
+      "reason": "условие появления выполнено: «Платёжная интеграция» = gateway_token",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 25,
+      "qid": "payment_secret",
+      "action": "set",
+      "value": "config_file",
+      "reason": "",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 26,
+      "qid": "hosting",
+      "action": "set",
+      "value": "iaas",
+      "reason": "",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 27,
+      "qid": "cloud_owner",
+      "action": "appeared",
+      "value": null,
+      "reason": "условие появления выполнено: «Размещение» ∈ {iaas, paas, saas}",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 28,
+      "qid": "cloud_owner",
+      "action": "set",
+      "value": "org_account",
+      "reason": "",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 29,
+      "qid": "integrations",
+      "action": "set",
+      "value": [
+        "payment_gateway",
+        "email"
+      ],
+      "reason": "",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 30,
+      "qid": "egress_limited",
+      "action": "appeared",
+      "value": null,
+      "reason": "условие появления выполнено: «Интеграции» содержит одно из {payment_gateway, email, external_api, saas_service}",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 31,
+      "qid": "has_db",
+      "action": "set",
+      "value": true,
+      "reason": "",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 32,
+      "qid": "staff_direct_db",
+      "action": "appeared",
+      "value": null,
+      "reason": "условие появления выполнено: «Хранение» = да и «Кто подключается» содержит staff",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 33,
+      "qid": "staff_direct_db",
+      "action": "set",
+      "value": false,
+      "reason": "",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 34,
+      "qid": "remote_admin",
+      "action": "set",
+      "value": "browser",
+      "reason": "",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 35,
+      "qid": "browser_admin_filter",
+      "action": "appeared",
+      "value": null,
+      "reason": "условие появления выполнено: «Администрирование» = browser",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 36,
+      "qid": "admin_source",
+      "action": "appeared",
+      "value": null,
+      "reason": "условие появления выполнено: «Администрирование» ∈ {browser, vpn, vpn_bastion}",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 37,
+      "qid": "admin_mfa",
+      "action": "appeared",
+      "value": null,
+      "reason": "условие появления выполнено: «Администрирование» ∈ {browser, vpn, vpn_bastion}",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 38,
+      "qid": "admin_targets",
+      "action": "appeared",
+      "value": null,
+      "reason": "условие появления выполнено: «Администрирование» ∈ {browser, vpn, vpn_bastion}",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 39,
+      "qid": "browser_admin_filter",
+      "action": "set",
+      "value": "open",
+      "reason": "",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 40,
+      "qid": "admin_source",
+      "action": "set",
+      "value": "anywhere",
+      "reason": "",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 41,
+      "qid": "admin_mfa",
+      "action": "set",
+      "value": false,
+      "reason": "",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 42,
+      "qid": "admin_targets",
+      "action": "set",
+      "value": [
+        "content",
+        "servers",
+        "database"
+      ],
+      "reason": "",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 43,
+      "qid": "contractor_access",
+      "action": "set",
+      "value": true,
+      "reason": "",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 44,
+      "qid": "contractor_term",
+      "action": "appeared",
+      "value": null,
+      "reason": "условие появления выполнено: «Подрядчик» = да",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 45,
+      "qid": "contractor_term",
+      "action": "set",
+      "value": "fixed_with_revoke",
+      "reason": "",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 46,
+      "qid": "file_upload",
+      "action": "set",
+      "value": false,
+      "reason": "",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 47,
+      "qid": "egress_limited",
+      "action": "set",
+      "value": false,
+      "reason": "",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 48,
+      "qid": "updates_owner",
+      "action": "set",
+      "value": "named_team",
+      "reason": "",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 49,
+      "qid": "logs_viewers",
+      "action": "set",
+      "value": "security",
+      "reason": "",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 50,
+      "qid": "central_logs",
+      "action": "appeared",
+      "value": null,
+      "reason": "условие появления выполнено: «Журналы» = security",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 51,
+      "qid": "central_logs",
+      "action": "set",
+      "value": true,
+      "reason": "",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 52,
+      "qid": "ips_blocking",
+      "action": "set",
+      "value": "no",
+      "reason": "",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 53,
+      "qid": "backups",
+      "action": "set",
+      "value": true,
+      "reason": "",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 54,
+      "qid": "backup_admin",
+      "action": "appeared",
+      "value": null,
+      "reason": "условие появления выполнено: «Копии» = да",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 55,
+      "qid": "restore_tested",
+      "action": "appeared",
+      "value": null,
+      "reason": "условие появления выполнено: «Копии» = да",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 56,
+      "qid": "rpo_minutes",
+      "action": "appeared",
+      "value": null,
+      "reason": "условие появления выполнено: «Копии» = да",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 57,
+      "qid": "rto_minutes",
+      "action": "appeared",
+      "value": null,
+      "reason": "условие появления выполнено: «Копии» = да",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 58,
+      "qid": "backup_admin",
+      "action": "set",
+      "value": "same_admin",
+      "reason": "",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 59,
+      "qid": "restore_tested",
+      "action": "set",
+      "value": "no",
+      "reason": "",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 60,
+      "qid": "rpo_minutes",
+      "action": "set",
+      "value": 15,
+      "reason": "",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 61,
+      "qid": "rto_minutes",
+      "action": "set",
+      "value": 240,
+      "reason": "",
+      "at": "2026-12-14T10:00:00"
+    }
+  ],
+  "versions": {
+    "draft": {
+      "label": "draft",
+      "based_on": null,
+      "stale": false,
+      "components": [
+        {
+          "id": "N1",
+          "type": "external_user",
+          "name": "Покупатель",
+          "zone": "internet",
+          "subzone": null,
+          "props": {},
+          "managed_by": "client",
+          "origin": [
+            "manual"
+          ]
+        },
+        {
+          "id": "N2",
+          "type": "admin_user",
+          "name": "Администратор",
+          "zone": "internet",
+          "subzone": null,
+          "props": {},
+          "managed_by": "client",
+          "origin": [
+            "manual"
+          ]
+        },
+        {
+          "id": "N3",
+          "type": "firewall",
+          "name": "Firewall",
+          "zone": "perimeter1",
+          "subzone": null,
+          "props": {},
+          "managed_by": "client",
+          "origin": [
+            "manual"
+          ]
+        },
+        {
+          "id": "N4",
+          "type": "reverse_proxy",
+          "name": "Веб-сервер магазина",
+          "zone": "dmz",
+          "subzone": null,
+          "props": {},
+          "managed_by": "client",
+          "origin": [
+            "manual"
+          ]
+        },
+        {
+          "id": "N5",
+          "type": "app_api",
+          "name": "Приложение магазина",
+          "zone": "dmz",
+          "subzone": null,
+          "props": {},
+          "managed_by": "client",
+          "origin": [
+            "manual"
+          ]
+        },
+        {
+          "id": "N6",
+          "type": "database",
+          "name": "База заказов",
+          "zone": "internal",
+          "subzone": "data",
+          "props": {},
+          "managed_by": "client",
+          "origin": [
+            "manual"
+          ]
+        },
+        {
+          "id": "N7",
+          "type": "admin_panel",
+          "name": "Админ-панель",
+          "zone": "dmz",
+          "subzone": null,
+          "props": {},
+          "managed_by": "client",
+          "origin": [
+            "manual"
+          ]
+        },
+        {
+          "id": "N8",
+          "type": "backup_storage",
+          "name": "Резервные копии",
+          "zone": "internal",
+          "subzone": "data",
+          "props": {},
+          "managed_by": "client",
+          "origin": [
+            "manual"
+          ]
+        },
+        {
+          "id": "N9",
+          "type": "payment_gateway",
+          "name": "Платёжный шлюз",
+          "zone": "internet",
+          "subzone": null,
+          "props": {},
+          "managed_by": "provider",
+          "origin": [
+            "manual"
+          ]
+        }
+      ],
+      "connections": [
+        {
+          "id": "L1",
+          "src": "N1",
+          "dst": "N4",
+          "via": [
+            "N3"
+          ],
+          "transport": "tcp",
+          "protocol": "HTTPS",
+          "port": 443,
+          "purpose": "Покупки в магазине",
+          "kind": "user",
+          "data": [
+            "public_content",
+            "credentials",
+            "pii",
+            "payment"
+          ],
+          "tls": true,
+          "tls_termination": "N4",
+          "identity": "I1",
+          "basis": "manual"
+        },
+        {
+          "id": "L2",
+          "src": "N4",
+          "dst": "N5",
+          "via": [],
+          "transport": "tcp",
+          "protocol": "HTTP",
+          "port": 8080,
+          "purpose": "Передача запросов приложению",
+          "kind": "service",
+          "data": [
+            "pii",
+            "payment"
+          ],
+          "tls": false,
+          "tls_termination": null,
+          "identity": null,
+          "basis": "manual"
+        },
+        {
+          "id": "L3",
+          "src": "N5",
+          "dst": "N6",
+          "via": [],
+          "transport": "tcp",
+          "protocol": "PostgreSQL",
+          "port": 5432,
+          "purpose": "Запросы к базе",
+          "kind": "data",
+          "data": [
+            "pii",
+            "payment",
+            "credentials"
+          ],
+          "tls": null,
+          "tls_termination": null,
+          "identity": "I2",
+          "basis": "manual"
+        },
+        {
+          "id": "L4",
+          "src": "N2",
+          "dst": "N7",
+          "via": [
+            "N3"
+          ],
+          "transport": "tcp",
+          "protocol": "HTTPS",
+          "port": 443,
+          "purpose": "Управление магазином",
+          "kind": "admin",
+          "data": [
+            "credentials",
+            "pii"
+          ],
+          "tls": true,
+          "tls_termination": "N7",
+          "identity": "I3",
+          "basis": "manual"
+        },
+        {
+          "id": "L5",
+          "src": "N2",
+          "dst": "N5",
+          "via": [
+            "N3"
+          ],
+          "transport": "tcp",
+          "protocol": "SSH",
+          "port": 22,
+          "purpose": "",
+          "kind": "admin",
+          "data": [
+            "config"
+          ],
+          "tls": true,
+          "tls_termination": "N5",
+          "identity": "I3",
+          "basis": null
+        },
+        {
+          "id": "L6",
+          "src": "N5",
+          "dst": "N9",
+          "via": [
+            "N3"
+          ],
+          "transport": "tcp",
+          "protocol": "HTTPS",
+          "port": 443,
+          "purpose": "Создание платежа",
+          "kind": "service",
+          "data": [
+            "payment"
+          ],
+          "tls": true,
+          "tls_termination": "N9",
+          "identity": "I2",
+          "basis": "manual"
+        },
+        {
+          "id": "L7",
+          "src": "N6",
+          "dst": "N8",
+          "via": [],
+          "transport": "tcp",
+          "protocol": "SFTP",
+          "port": 22,
+          "purpose": "Выгрузка копии БД",
+          "kind": "backup",
+          "data": [
+            "pii",
+            "payment",
+            "backups"
+          ],
+          "tls": true,
+          "tls_termination": "N8",
+          "identity": "I3",
+          "basis": "manual"
+        }
+      ],
+      "flows": [
+        {
+          "id": "F1",
+          "name": "Адрес доставки: покупатель → база заказов",
+          "data": [
+            "pii"
+          ],
+          "path": [
+            "L1",
+            "L2",
+            "L3"
+          ],
+          "purpose": "Доставка заказа",
+          "protection": "TLS только до веб-сервера"
+        }
+      ],
+      "identities": [
+        {
+          "id": "I1",
+          "name": "Покупатель",
+          "kind": "user",
+          "component": "N1",
+          "mfa": false
+        },
+        {
+          "id": "I2",
+          "name": "Учётная запись приложения",
+          "kind": "service",
+          "component": "N5",
+          "mfa": null
+        },
+        {
+          "id": "I3",
+          "name": "Администратор (общая учётная запись)",
+          "kind": "admin",
+          "component": "N2",
+          "mfa": false
+        }
+      ],
+      "permissions": [
+        {
+          "id": "P1",
+          "identity": "I2",
+          "operation": "admin",
+          "object": "N6",
+          "scope": "all",
+          "note": "Приложение работает с БД как администратор"
+        },
+        {
+          "id": "P2",
+          "identity": "I1",
+          "operation": "read",
+          "object": "N6",
+          "scope": "all",
+          "note": "Покупатель видит заказы по номеру"
+        },
+        {
+          "id": "P3",
+          "identity": "I3",
+          "operation": "admin",
+          "object": "N6",
+          "scope": "all",
+          "note": ""
+        },
+        {
+          "id": "P4",
+          "identity": "I3",
+          "operation": "delete",
+          "object": "N8",
+          "scope": "all",
+          "note": "Тот же администратор удаляет копии"
+        }
+      ],
+      "settings": [],
+      "layout": {
+        "N1": {
+          "x": 120,
+          "y": 116
+        },
+        "N2": {
+          "x": 120,
+          "y": 194
+        },
+        "N3": {
+          "x": 320,
+          "y": 116
+        },
+        "N4": {
+          "x": 530,
+          "y": 116
+        },
+        "N5": {
+          "x": 530,
+          "y": 194
+        },
+        "N6": {
+          "x": 925,
+          "y": 304
+        },
+        "N7": {
+          "x": 530,
+          "y": 272
+        },
+        "N8": {
+          "x": 1110,
+          "y": 304
+        },
+        "N9": {
+          "x": 120,
+          "y": 272
+        }
+      }
+    },
+    "proposed": null,
+    "final": null
+  },
+  "decisions": [],
+  "conflicts": [],
+  "conflict_resolutions": {},
+  "review": {
+    "accepted": [],
+    "rejected": []
+  },
+  "meta": {
+    "created_at": "2026-12-14T10:00:00",
+    "updated_at": "2026-12-14T10:00:00"
+  }
+}

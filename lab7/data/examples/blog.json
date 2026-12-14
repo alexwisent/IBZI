@@ -1,0 +1,739 @@
+{
+  "schema": "archlab.project/1",
+  "id": "PRJ-BLOG",
+  "name": "Личный блог",
+  "revision": 1,
+  "case": "blog",
+  "purpose": "Личный блог программиста: публикация статей, чтение без регистрации",
+  "constraints": [
+    "Минимальный бюджет: один арендованный сервер",
+    "Нет отдельной службы ИБ"
+  ],
+  "users": [
+    {
+      "id": "U1",
+      "name": "Читатель",
+      "group": "visitors",
+      "source": "Internet",
+      "devices": "любые"
+    },
+    {
+      "id": "U2",
+      "name": "Автор (администратор)",
+      "group": "admins",
+      "source": "дом / поездки",
+      "devices": "личный ноутбук"
+    }
+  ],
+  "assets": [
+    {
+      "id": "A1",
+      "name": "Статьи блога",
+      "owner": "Автор",
+      "value": "Репутация автора",
+      "category": "public_content",
+      "properties": [
+        "I",
+        "A"
+      ],
+      "storage": null,
+      "readers": "Все",
+      "retention": "Бессрочно",
+      "impact": "Подмена статей (дефейс)"
+    },
+    {
+      "id": "A2",
+      "name": "Учётные данные автора",
+      "owner": "Автор",
+      "value": "Публикация",
+      "category": "credentials",
+      "properties": [
+        "C",
+        "I"
+      ],
+      "storage": null,
+      "readers": "Только автор",
+      "retention": "Пока ведётся блог",
+      "impact": "Захват блога"
+    },
+    {
+      "id": "A3",
+      "name": "Журналы посещений",
+      "owner": "Автор",
+      "value": "Диагностика",
+      "category": "logs",
+      "properties": [
+        "I"
+      ],
+      "storage": null,
+      "readers": "Автор",
+      "retention": "90 дней",
+      "impact": "Потеря сведений о взломе"
+    },
+    {
+      "id": "A4",
+      "name": "Копии сайта",
+      "owner": "Автор",
+      "value": "Восстановление",
+      "category": "backups",
+      "properties": [
+        "A"
+      ],
+      "storage": null,
+      "readers": "Автор",
+      "retention": "30 дней",
+      "impact": "Нечем восстановить сайт"
+    }
+  ],
+  "answers": {
+    "purpose": {
+      "value": "Личный блог программиста: публикация статей, чтение без регистрации",
+      "unknown": false,
+      "status": "active",
+      "seq": 1,
+      "at": "2026-12-14T10:00:00"
+    },
+    "user_groups": {
+      "value": [
+        "visitors",
+        "admins"
+      ],
+      "unknown": false,
+      "status": "active",
+      "seq": 2,
+      "at": "2026-12-14T10:00:00"
+    },
+    "user_devices": {
+      "value": [
+        "browser_pc",
+        "mobile"
+      ],
+      "unknown": false,
+      "status": "active",
+      "seq": 4,
+      "at": "2026-12-14T10:00:00"
+    },
+    "public_web": {
+      "value": true,
+      "unknown": false,
+      "status": "active",
+      "seq": 5,
+      "at": "2026-12-14T10:00:00"
+    },
+    "public_ops": {
+      "value": [
+        "read_content"
+      ],
+      "unknown": false,
+      "status": "active",
+      "seq": 10,
+      "at": "2026-12-14T10:00:00"
+    },
+    "dynamic_input": {
+      "value": false,
+      "unknown": false,
+      "status": "active",
+      "seq": 11,
+      "at": "2026-12-14T10:00:00"
+    },
+    "tls_termination": {
+      "value": "perimeter",
+      "unknown": false,
+      "status": "active",
+      "seq": 12,
+      "at": "2026-12-14T10:00:00"
+    },
+    "availability": {
+      "value": "normal",
+      "unknown": false,
+      "status": "active",
+      "seq": 13,
+      "at": "2026-12-14T10:00:00"
+    },
+    "data_categories": {
+      "value": [
+        "public_content",
+        "credentials",
+        "logs",
+        "backups"
+      ],
+      "unknown": false,
+      "status": "active",
+      "seq": 14,
+      "at": "2026-12-14T10:00:00"
+    },
+    "sensitive_readers": {
+      "value": "owner_and_roles",
+      "unknown": false,
+      "status": "active",
+      "seq": 18,
+      "at": "2026-12-14T10:00:00"
+    },
+    "retention": {
+      "value": "Учётные данные автора — пока ведётся блог; журналы посещений — 90 дней",
+      "unknown": false,
+      "status": "active",
+      "seq": 19,
+      "at": "2026-12-14T10:00:00"
+    },
+    "hosting": {
+      "value": "iaas",
+      "unknown": false,
+      "status": "active",
+      "seq": 20,
+      "at": "2026-12-14T10:00:00"
+    },
+    "cloud_owner": {
+      "value": "personal_account",
+      "unknown": false,
+      "status": "active",
+      "seq": 22,
+      "at": "2026-12-14T10:00:00"
+    },
+    "integrations": {
+      "value": [
+        "none"
+      ],
+      "unknown": false,
+      "status": "active",
+      "seq": 23,
+      "at": "2026-12-14T10:00:00"
+    },
+    "has_db": {
+      "value": false,
+      "unknown": false,
+      "status": "active",
+      "seq": 24,
+      "at": "2026-12-14T10:00:00"
+    },
+    "remote_admin": {
+      "value": "vpn",
+      "unknown": false,
+      "status": "active",
+      "seq": 25,
+      "at": "2026-12-14T10:00:00"
+    },
+    "vpn_auth": {
+      "value": "cert_mfa",
+      "unknown": false,
+      "status": "active",
+      "seq": 30,
+      "at": "2026-12-14T10:00:00"
+    },
+    "admin_source": {
+      "value": "anywhere",
+      "unknown": false,
+      "status": "active",
+      "seq": 31,
+      "at": "2026-12-14T10:00:00"
+    },
+    "admin_mfa": {
+      "value": true,
+      "unknown": false,
+      "status": "active",
+      "seq": 32,
+      "at": "2026-12-14T10:00:00"
+    },
+    "admin_targets": {
+      "value": [
+        "content"
+      ],
+      "unknown": false,
+      "status": "active",
+      "seq": 33,
+      "at": "2026-12-14T10:00:00"
+    },
+    "contractor_access": {
+      "value": false,
+      "unknown": false,
+      "status": "active",
+      "seq": 34,
+      "at": "2026-12-14T10:00:00"
+    },
+    "file_upload": {
+      "value": false,
+      "unknown": false,
+      "status": "active",
+      "seq": 35,
+      "at": "2026-12-14T10:00:00"
+    },
+    "updates_owner": {
+      "value": "named_team",
+      "unknown": false,
+      "status": "active",
+      "seq": 36,
+      "at": "2026-12-14T10:00:00"
+    },
+    "logs_viewers": {
+      "value": "admins_all",
+      "unknown": false,
+      "status": "active",
+      "seq": 37,
+      "at": "2026-12-14T10:00:00"
+    },
+    "ips_blocking": {
+      "value": "no",
+      "unknown": false,
+      "status": "active",
+      "seq": 38,
+      "at": "2026-12-14T10:00:00"
+    },
+    "backups": {
+      "value": true,
+      "unknown": false,
+      "status": "active",
+      "seq": 39,
+      "at": "2026-12-14T10:00:00"
+    },
+    "backup_admin": {
+      "value": "separate",
+      "unknown": false,
+      "status": "active",
+      "seq": 44,
+      "at": "2026-12-14T10:00:00"
+    },
+    "restore_tested": {
+      "value": "yes",
+      "unknown": false,
+      "status": "active",
+      "seq": 45,
+      "at": "2026-12-14T10:00:00"
+    },
+    "rpo_minutes": {
+      "value": 1440,
+      "unknown": false,
+      "status": "active",
+      "seq": 46,
+      "at": "2026-12-14T10:00:00"
+    },
+    "rto_minutes": {
+      "value": 480,
+      "unknown": false,
+      "status": "active",
+      "seq": 47,
+      "at": "2026-12-14T10:00:00"
+    }
+  },
+  "answer_log": [
+    {
+      "seq": 1,
+      "qid": "purpose",
+      "action": "set",
+      "value": "Личный блог программиста: публикация статей, чтение без регистрации",
+      "reason": "",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 2,
+      "qid": "user_groups",
+      "action": "set",
+      "value": [
+        "visitors",
+        "admins"
+      ],
+      "reason": "",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 3,
+      "qid": "user_devices",
+      "action": "appeared",
+      "value": null,
+      "reason": "условие появления выполнено: получен ответ «Кто подключается»",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 4,
+      "qid": "user_devices",
+      "action": "set",
+      "value": [
+        "browser_pc",
+        "mobile"
+      ],
+      "reason": "",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 5,
+      "qid": "public_web",
+      "action": "set",
+      "value": true,
+      "reason": "",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 6,
+      "qid": "public_ops",
+      "action": "appeared",
+      "value": null,
+      "reason": "условие появления выполнено: «Доступ из интернета» = да",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 7,
+      "qid": "dynamic_input",
+      "action": "appeared",
+      "value": null,
+      "reason": "условие появления выполнено: «Доступ из интернета» = да",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 8,
+      "qid": "tls_termination",
+      "action": "appeared",
+      "value": null,
+      "reason": "условие появления выполнено: «Доступ из интернета» = да",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 9,
+      "qid": "availability",
+      "action": "appeared",
+      "value": null,
+      "reason": "условие появления выполнено: «Доступ из интернета» = да",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 10,
+      "qid": "public_ops",
+      "action": "set",
+      "value": [
+        "read_content"
+      ],
+      "reason": "",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 11,
+      "qid": "dynamic_input",
+      "action": "set",
+      "value": false,
+      "reason": "",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 12,
+      "qid": "tls_termination",
+      "action": "set",
+      "value": "perimeter",
+      "reason": "",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 13,
+      "qid": "availability",
+      "action": "set",
+      "value": "normal",
+      "reason": "",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 14,
+      "qid": "data_categories",
+      "action": "set",
+      "value": [
+        "public_content",
+        "credentials",
+        "logs",
+        "backups"
+      ],
+      "reason": "",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 15,
+      "qid": "sensitive_readers",
+      "action": "appeared",
+      "value": null,
+      "reason": "условие появления выполнено: «Данные и активы» содержит одно из {pii, payment, medical, credentials}",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 16,
+      "qid": "retention",
+      "action": "appeared",
+      "value": null,
+      "reason": "условие появления выполнено: «Данные и активы» содержит одно из {pii, payment, medical, credentials}",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 17,
+      "qid": "ips_blocking",
+      "action": "appeared",
+      "value": null,
+      "reason": "условие появления выполнено: «Данные и активы» содержит одно из {pii, payment, medical, credentials} и «Доступ из интернета» = да",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 18,
+      "qid": "sensitive_readers",
+      "action": "set",
+      "value": "owner_and_roles",
+      "reason": "",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 19,
+      "qid": "retention",
+      "action": "set",
+      "value": "Учётные данные автора — пока ведётся блог; журналы посещений — 90 дней",
+      "reason": "",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 20,
+      "qid": "hosting",
+      "action": "set",
+      "value": "iaas",
+      "reason": "",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 21,
+      "qid": "cloud_owner",
+      "action": "appeared",
+      "value": null,
+      "reason": "условие появления выполнено: «Размещение» ∈ {iaas, paas, saas}",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 22,
+      "qid": "cloud_owner",
+      "action": "set",
+      "value": "personal_account",
+      "reason": "",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 23,
+      "qid": "integrations",
+      "action": "set",
+      "value": [
+        "none"
+      ],
+      "reason": "",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 24,
+      "qid": "has_db",
+      "action": "set",
+      "value": false,
+      "reason": "",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 25,
+      "qid": "remote_admin",
+      "action": "set",
+      "value": "vpn",
+      "reason": "",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 26,
+      "qid": "vpn_auth",
+      "action": "appeared",
+      "value": null,
+      "reason": "условие появления выполнено: «Администрирование» ∈ {vpn, vpn_bastion}",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 27,
+      "qid": "admin_source",
+      "action": "appeared",
+      "value": null,
+      "reason": "условие появления выполнено: «Администрирование» ∈ {browser, vpn, vpn_bastion}",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 28,
+      "qid": "admin_mfa",
+      "action": "appeared",
+      "value": null,
+      "reason": "условие появления выполнено: «Администрирование» ∈ {browser, vpn, vpn_bastion}",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 29,
+      "qid": "admin_targets",
+      "action": "appeared",
+      "value": null,
+      "reason": "условие появления выполнено: «Администрирование» ∈ {browser, vpn, vpn_bastion}",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 30,
+      "qid": "vpn_auth",
+      "action": "set",
+      "value": "cert_mfa",
+      "reason": "",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 31,
+      "qid": "admin_source",
+      "action": "set",
+      "value": "anywhere",
+      "reason": "",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 32,
+      "qid": "admin_mfa",
+      "action": "set",
+      "value": true,
+      "reason": "",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 33,
+      "qid": "admin_targets",
+      "action": "set",
+      "value": [
+        "content"
+      ],
+      "reason": "",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 34,
+      "qid": "contractor_access",
+      "action": "set",
+      "value": false,
+      "reason": "",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 35,
+      "qid": "file_upload",
+      "action": "set",
+      "value": false,
+      "reason": "",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 36,
+      "qid": "updates_owner",
+      "action": "set",
+      "value": "named_team",
+      "reason": "",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 37,
+      "qid": "logs_viewers",
+      "action": "set",
+      "value": "admins_all",
+      "reason": "",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 38,
+      "qid": "ips_blocking",
+      "action": "set",
+      "value": "no",
+      "reason": "",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 39,
+      "qid": "backups",
+      "action": "set",
+      "value": true,
+      "reason": "",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 40,
+      "qid": "backup_admin",
+      "action": "appeared",
+      "value": null,
+      "reason": "условие появления выполнено: «Копии» = да",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 41,
+      "qid": "restore_tested",
+      "action": "appeared",
+      "value": null,
+      "reason": "условие появления выполнено: «Копии» = да",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 42,
+      "qid": "rpo_minutes",
+      "action": "appeared",
+      "value": null,
+      "reason": "условие появления выполнено: «Копии» = да",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 43,
+      "qid": "rto_minutes",
+      "action": "appeared",
+      "value": null,
+      "reason": "условие появления выполнено: «Копии» = да",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 44,
+      "qid": "backup_admin",
+      "action": "set",
+      "value": "separate",
+      "reason": "",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 45,
+      "qid": "restore_tested",
+      "action": "set",
+      "value": "yes",
+      "reason": "",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 46,
+      "qid": "rpo_minutes",
+      "action": "set",
+      "value": 1440,
+      "reason": "",
+      "at": "2026-12-14T10:00:00"
+    },
+    {
+      "seq": 47,
+      "qid": "rto_minutes",
+      "action": "set",
+      "value": 480,
+      "reason": "",
+      "at": "2026-12-14T10:00:00"
+    }
+  ],
+  "versions": {
+    "draft": {
+      "label": "draft",
+      "based_on": null,
+      "stale": false,
+      "components": [],
+      "connections": [],
+      "flows": [],
+      "identities": [],
+      "permissions": [],
+      "settings": [],
+      "layout": {}
+    },
+    "proposed": null,
+    "final": null
+  },
+  "decisions": [],
+  "conflicts": [],
+  "conflict_resolutions": {},
+  "review": {
+    "accepted": [],
+    "rejected": []
+  },
+  "meta": {
+    "created_at": "2026-12-14T10:00:00",
+    "updated_at": "2026-12-14T10:00:00"
+  }
+}

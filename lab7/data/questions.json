@@ -1,0 +1,1078 @@
+{
+ "version": "1.0",
+ "_comment": "Условия: {q, eq|in|has|has_any|answered}, {fact}, {all:[...]}, {any:[...]}, {not:...}. Вопрос может ссылаться только на вопросы, стоящие выше по списку. Поле «влияет на решения» вычисляется автоматически из поля inputs правил (data/rules.json).",
+ "facts": {
+  "sensitive": {
+   "q": "data_categories",
+   "has_any": [
+    "pii",
+    "payment",
+    "medical",
+    "credentials"
+   ]
+  },
+  "remote_admin_any": {
+   "q": "remote_admin",
+   "in": [
+    "browser",
+    "vpn",
+    "vpn_bastion"
+   ]
+  },
+  "payment": {
+   "any": [
+    {
+     "q": "public_ops",
+     "has": "payment"
+    },
+    {
+     "q": "data_categories",
+     "has": "payment"
+    }
+   ]
+  },
+  "personal_records": {
+   "any": [
+    {
+     "q": "public_ops",
+     "has": "personal_records"
+    },
+    {
+     "q": "public_ops",
+     "has": "submit_orders"
+    }
+   ]
+  },
+  "cloud": {
+   "q": "hosting",
+   "in": [
+    "iaas",
+    "paas",
+    "saas"
+   ]
+  },
+  "saas_used": {
+   "any": [
+    {
+     "q": "hosting",
+     "eq": "saas"
+    },
+    {
+     "q": "integrations",
+     "has": "saas_service"
+    }
+   ]
+  },
+  "has_integrations": {
+   "q": "integrations",
+   "has_any": [
+    "payment_gateway",
+    "email",
+    "external_api",
+    "saas_service"
+   ]
+  }
+ },
+ "questions": [
+  {
+   "id": "purpose",
+   "topic": "Назначение",
+   "type": "text",
+   "required": true,
+   "allow_unknown": false,
+   "text": "Каково назначение ресурса (что он делает для пользователей)?",
+   "why": "Назначение определяет законные операции, которые архитектура должна сохранить."
+  },
+  {
+   "id": "user_groups",
+   "topic": "Кто подключается",
+   "type": "multi",
+   "required": true,
+   "allow_unknown": false,
+   "text": "Какие группы пользователей работают с ресурсом?",
+   "options": [
+    {
+     "value": "visitors",
+     "label": "Анонимные посетители"
+    },
+    {
+     "value": "customers",
+     "label": "Зарегистрированные клиенты / пациенты"
+    },
+    {
+     "value": "staff",
+     "label": "Сотрудники"
+    },
+    {
+     "value": "admins",
+     "label": "Администраторы"
+    },
+    {
+     "value": "contractors",
+     "label": "Подрядчики"
+    }
+   ],
+   "why": "От групп зависят входы, роли и права."
+  },
+  {
+   "id": "user_devices",
+   "topic": "Устройства",
+   "type": "multi",
+   "required": false,
+   "allow_unknown": true,
+   "show_if": {
+    "q": "user_groups",
+    "answered": true
+   },
+   "text": "С каких устройств подключаются пользователи и сотрудники?",
+   "options": [
+    {
+     "value": "browser_pc",
+     "label": "Личный компьютер, браузер"
+    },
+    {
+     "value": "mobile",
+     "label": "Мобильное устройство"
+    },
+    {
+     "value": "managed",
+     "label": "Корпоративные управляемые устройства"
+    }
+   ],
+   "why": "Неуправляемое устройство нельзя считать доверенным — проверки нужны на стороне сервиса."
+  },
+  {
+   "id": "public_web",
+   "topic": "Доступ из интернета",
+   "type": "bool",
+   "required": true,
+   "allow_unknown": false,
+   "text": "Доступен ли ресурс из интернета через веб-интерфейс?",
+   "why": "Публичный HTTP-вход требует контролируемой точки входа и уточнения TLS и WAF."
+  },
+  {
+   "id": "public_ops",
+   "topic": "Публичные операции",
+   "type": "multi",
+   "required": true,
+   "allow_unknown": false,
+   "show_if": {
+    "q": "public_web",
+    "eq": true
+   },
+   "text": "Какие операции доступны пользователям из интернета?",
+   "options": [
+    {
+     "value": "read_content",
+     "label": "Чтение публичного контента"
+    },
+    {
+     "value": "register_login",
+     "label": "Регистрация и вход"
+    },
+    {
+     "value": "submit_orders",
+     "label": "Оформление заказов / заявок"
+    },
+    {
+     "value": "payment",
+     "label": "Оплата"
+    },
+    {
+     "value": "personal_records",
+     "label": "Просмотр личных записей"
+    },
+    {
+     "value": "upload_files",
+     "label": "Загрузка файлов"
+    }
+   ],
+   "why": "Каждая публичная операция — путь, который нужно сохранить и ограничить."
+  },
+  {
+   "id": "dynamic_input",
+   "topic": "HTTP и ввод",
+   "type": "bool",
+   "required": true,
+   "allow_unknown": true,
+   "show_if": {
+    "q": "public_web",
+    "eq": true
+   },
+   "text": "Обрабатывает ли сервер вводимые пользователем данные (формы, поиск, параметры запросов)?",
+   "why": "Серверная обработка ввода — условие применимости WAF и приложения с отдельной ролью.",
+   "critical": true,
+   "task": {
+    "what": "Выяснить, есть ли на сайте формы и параметры, обрабатываемые сервером",
+    "who": "Разработчик сайта",
+    "blocks": "Выбор между статическим веб-сервером и приложением с WAF"
+   }
+  },
+  {
+   "id": "tls_termination",
+   "topic": "TLS",
+   "type": "choice",
+   "required": true,
+   "allow_unknown": true,
+   "show_if": {
+    "q": "public_web",
+    "eq": true
+   },
+   "text": "Где завершается TLS для публичного входа?",
+   "options": [
+    {
+     "value": "perimeter",
+     "label": "На веб-входе / WAF (перед приложением)"
+    },
+    {
+     "value": "app",
+     "label": "Только на сервере приложения"
+    },
+    {
+     "value": "provider",
+     "label": "У провайдера / CDN"
+    }
+   ],
+   "why": "WAF видит HTTP только после расшифрования; участок после точки завершения TLS защищается отдельно.",
+   "critical": true,
+   "task": {
+    "what": "Определить точку завершения TLS и наличие TLS на внутренних участках",
+    "who": "Администратор инфраструктуры",
+    "blocks": "Подтверждение работы WAF и защиты чувствительных данных в пути"
+   }
+  },
+  {
+   "id": "availability",
+   "topic": "Доступность",
+   "type": "choice",
+   "required": true,
+   "allow_unknown": true,
+   "show_if": {
+    "q": "public_web",
+    "eq": true
+   },
+   "text": "Насколько критичен простой публичной части?",
+   "options": [
+    {
+     "value": "critical",
+     "label": "Критичен: прямые потери или вред пользователям"
+    },
+    {
+     "value": "normal",
+     "label": "Допустим кратковременный простой"
+    }
+   ],
+   "why": "При критичной доступности нужна защита от перегрузки у провайдера."
+  },
+  {
+   "id": "data_categories",
+   "topic": "Данные и активы",
+   "type": "multi",
+   "required": true,
+   "allow_unknown": false,
+   "text": "Какие категории данных обрабатывает ресурс?",
+   "options": [
+    {
+     "value": "public_content",
+     "label": "Публичный контент"
+    },
+    {
+     "value": "credentials",
+     "label": "Учётные данные (пароли)"
+    },
+    {
+     "value": "pii",
+     "label": "Персональные данные"
+    },
+    {
+     "value": "payment",
+     "label": "Платёжные данные / токены"
+    },
+    {
+     "value": "medical",
+     "label": "Медицинские сведения"
+    },
+    {
+     "value": "logs",
+     "label": "Журналы событий"
+    },
+    {
+     "value": "secrets",
+     "label": "Секреты интеграций (ключи API)"
+    },
+    {
+     "value": "backups",
+     "label": "Резервные копии"
+    }
+   ],
+   "why": "Категория определяет хранение, читателей, сроки и средства защиты."
+  },
+  {
+   "id": "sensitive_readers",
+   "topic": "Читатели чувствительных данных",
+   "type": "choice",
+   "required": true,
+   "allow_unknown": true,
+   "show_if": {
+    "fact": "sensitive"
+   },
+   "text": "Кто должен читать чувствительные записи?",
+   "options": [
+    {
+     "value": "owner_and_roles",
+     "label": "Владелец записи и сотрудники по роли"
+    },
+    {
+     "value": "all_staff",
+     "label": "Все сотрудники"
+    }
+   ],
+   "why": "Чувствительные данные требуют ограниченного круга читателей.",
+   "critical": true,
+   "task": {
+    "what": "Утвердить перечень ролей, которым разрешено читать чувствительные записи",
+    "who": "Владелец данных",
+    "blocks": "Права сотрудников на чтение записей"
+   }
+  },
+  {
+   "id": "retention",
+   "topic": "Сроки хранения",
+   "type": "text",
+   "required": false,
+   "allow_unknown": true,
+   "show_if": {
+    "fact": "sensitive"
+   },
+   "text": "Каков срок хранения чувствительных данных?",
+   "why": "По истечении цели обработки данные удаляют; срок попадает в карточку."
+  },
+  {
+   "id": "object_ownership",
+   "topic": "Объектная авторизация",
+   "type": "bool",
+   "required": true,
+   "allow_unknown": true,
+   "show_if": {
+    "fact": "personal_records"
+   },
+   "text": "Должен ли пользователь видеть только свои записи (заказы, медкарты)?",
+   "why": "Сетевой доступ не равен праву на конкретную запись: нужна проверка владельца (scope = own).",
+   "critical": true,
+   "task": {
+    "what": "Определить правило доступа к записям других пользователей",
+    "who": "Владелец процесса",
+    "blocks": "Правило авторизации операций с записями"
+   }
+  },
+  {
+   "id": "payment_mode",
+   "topic": "Платёжная интеграция",
+   "type": "choice",
+   "required": true,
+   "allow_unknown": true,
+   "show_if": {
+    "fact": "payment"
+   },
+   "text": "Как принимаются платежи?",
+   "options": [
+    {
+     "value": "gateway_token",
+     "label": "Внешний платёжный шлюз, сервис хранит только токен и статус"
+    },
+    {
+     "value": "store_cards",
+     "label": "Сервис сам принимает и хранит данные карт"
+    }
+   ],
+   "why": "Границы платёжных данных определяют, что вообще хранится в системе.",
+   "critical": true,
+   "task": {
+    "what": "Уточнить схему приёма платежей и состав хранимых платёжных данных",
+    "who": "Владелец магазина и платёжный провайдер",
+    "blocks": "Решение о платёжном шлюзе"
+   }
+  },
+  {
+   "id": "payment_secret",
+   "topic": "Секрет интеграции",
+   "type": "choice",
+   "required": true,
+   "allow_unknown": true,
+   "show_if": {
+    "q": "payment_mode",
+    "eq": "gateway_token"
+   },
+   "text": "Где хранится ключ платёжного API?",
+   "options": [
+    {
+     "value": "vault",
+     "label": "Хранилище секретов"
+    },
+    {
+     "value": "config_file",
+     "label": "Файл конфигурации на сервере"
+    },
+    {
+     "value": "code",
+     "label": "В коде / репозитории"
+    }
+   ],
+   "why": "Извлекаемый секрет хранят в управляемом хранилище с ограниченным доступом и ротацией.",
+   "critical": true,
+   "task": {
+    "what": "Найти фактическое место хранения ключа платёжного API",
+    "who": "Разработчик",
+    "blocks": "Решение о хранилище секретов"
+   }
+  },
+  {
+   "id": "hosting",
+   "topic": "Размещение",
+   "type": "choice",
+   "required": true,
+   "allow_unknown": true,
+   "text": "Где предполагается разместить ресурс?",
+   "options": [
+    {
+     "value": "own",
+     "label": "Собственная инфраструктура"
+    },
+    {
+     "value": "iaas",
+     "label": "IaaS (арендуемые ВМ)"
+    },
+    {
+     "value": "paas",
+     "label": "PaaS (управляемая платформа)"
+    },
+    {
+     "value": "saas",
+     "label": "SaaS (готовое приложение)"
+    }
+   ],
+   "why": "Модель размещения определяет матрицу ответственности."
+  },
+  {
+   "id": "cloud_owner",
+   "topic": "Облачный аккаунт",
+   "type": "choice",
+   "required": true,
+   "allow_unknown": true,
+   "show_if": {
+    "fact": "cloud"
+   },
+   "text": "Кто владеет облачным аккаунтом?",
+   "options": [
+    {
+     "value": "org_account",
+     "label": "Аккаунт организации с назначенным владельцем"
+    },
+    {
+     "value": "personal_account",
+     "label": "Личный аккаунт разработчика"
+    }
+   ],
+   "why": "Владелец аккаунта управляет всеми ресурсами и копиями.",
+   "critical": true,
+   "task": {
+    "what": "Установить владельца облачного аккаунта и порядок передачи прав",
+    "who": "Руководитель проекта",
+    "blocks": "Ответственность за облачную часть"
+   }
+  },
+  {
+   "id": "integrations",
+   "topic": "Интеграции",
+   "type": "multi",
+   "required": true,
+   "allow_unknown": false,
+   "text": "Какие внешние интеграции и исходящие соединения нужны?",
+   "options": [
+    {
+     "value": "payment_gateway",
+     "label": "Платёжный шлюз"
+    },
+    {
+     "value": "email",
+     "label": "Почтовый сервис"
+    },
+    {
+     "value": "external_api",
+     "label": "Внешний API"
+    },
+    {
+     "value": "saas_service",
+     "label": "Внешний SaaS-сервис"
+    },
+    {
+     "value": "none",
+     "label": "Нет интеграций"
+    }
+   ],
+   "why": "Каждая исходящая связь разрешается явно; секреты интеграций требуют хранилища."
+  },
+  {
+   "id": "saas_admin",
+   "topic": "SaaS: администратор",
+   "type": "choice",
+   "required": true,
+   "allow_unknown": true,
+   "show_if": {
+    "fact": "saas_used"
+   },
+   "text": "Как устроена учётная запись администратора арендатора SaaS?",
+   "options": [
+    {
+     "value": "dedicated_mfa",
+     "label": "Отдельная учётная запись с MFA"
+    },
+    {
+     "value": "shared",
+     "label": "Общий аккаунт"
+    }
+   ],
+   "why": "Компрометация администратора арендатора даёт контроль над всеми данными организации в сервисе.",
+   "critical": true,
+   "task": {
+    "what": "Проверить учётные записи администраторов арендатора и MFA",
+    "who": "Администратор SaaS",
+    "blocks": "Подтверждение настроек клиента SaaS"
+   }
+  },
+  {
+   "id": "saas_links",
+   "topic": "SaaS: внешние ссылки",
+   "type": "choice",
+   "required": true,
+   "allow_unknown": true,
+   "show_if": {
+    "fact": "saas_used"
+   },
+   "text": "Разрешены ли в SaaS публичные ссылки «доступно всем, у кого есть ссылка»?",
+   "options": [
+    {
+     "value": "forbidden",
+     "label": "Запрещены политикой"
+    },
+    {
+     "value": "allowed",
+     "label": "Разрешены"
+    }
+   ],
+   "why": "Публичная ссылка раскрывает данные без входа."
+  },
+  {
+   "id": "saas_export",
+   "topic": "SaaS: экспорт",
+   "type": "choice",
+   "required": true,
+   "allow_unknown": true,
+   "show_if": {
+    "fact": "saas_used"
+   },
+   "text": "Можно ли выгрузить все данные из SaaS и проверен ли экспорт?",
+   "options": [
+    {
+     "value": "tested",
+     "label": "Да, экспорт проверен"
+    },
+    {
+     "value": "untested",
+     "label": "Возможен, не проверялся"
+    },
+    {
+     "value": "no",
+     "label": "Нет полного экспорта"
+    }
+   ],
+   "why": "Недоступность поставщика клиент не исправит сам — нужен проверенный экспорт."
+  },
+  {
+   "id": "has_db",
+   "topic": "Хранение",
+   "type": "bool",
+   "required": true,
+   "allow_unknown": false,
+   "text": "Хранит ли ресурс изменяемые записи в собственной базе данных?",
+   "why": "Собственная БД размещается в Internal и доступна только роли приложения."
+  },
+  {
+   "id": "staff_direct_db",
+   "topic": "Требования сотрудников",
+   "type": "bool",
+   "required": true,
+   "allow_unknown": false,
+   "show_if": {
+    "all": [
+     {
+      "q": "has_db",
+      "eq": true
+     },
+     {
+      "q": "user_groups",
+      "has": "staff"
+     }
+    ]
+   },
+   "text": "Требуется ли, чтобы все сотрудники подключались к БД напрямую (например, из офисных программ)?",
+   "why": "Требование прямого доступа сотрудников к БД проверяется на совместимость с минимальными правами."
+  },
+  {
+   "id": "remote_admin",
+   "topic": "Администрирование",
+   "type": "choice",
+   "required": true,
+   "allow_unknown": true,
+   "text": "Откуда и как выполняется администрирование?",
+   "options": [
+    {
+     "value": "none",
+     "label": "Удалённого администрирования нет (только панель провайдера/консоль)"
+    },
+    {
+     "value": "browser",
+     "label": "Через админ-панель в браузере из интернета"
+    },
+    {
+     "value": "vpn",
+     "label": "Через VPN"
+    },
+    {
+     "value": "vpn_bastion",
+     "label": "Через VPN и bastion"
+    }
+   ],
+   "why": "Удалённое администрирование требует отдельного управляемого пути.",
+   "critical": true,
+   "task": {
+    "what": "Описать, кто, откуда и каким способом администрирует ресурс",
+    "who": "Администратор / владелец ресурса",
+    "blocks": "Административный путь (VPN, bastion, MFA)"
+   }
+  },
+  {
+   "id": "browser_admin_filter",
+   "topic": "Администрирование: доступ к панели",
+   "type": "choice",
+   "required": true,
+   "allow_unknown": true,
+   "show_if": {
+    "q": "remote_admin",
+    "eq": "browser"
+   },
+   "text": "Ограничен ли вход в админ-панель из интернета списком адресов или другим фильтром?",
+   "options": [
+    {
+     "value": "allowlist",
+     "label": "Да, только с перечисленных адресов"
+    },
+    {
+     "value": "open",
+     "label": "Нет, страница входа доступна всем"
+    }
+   ],
+   "why": "Админ-панель, открытая всему интернету, подвергается подбору паролей и эксплуатации уязвимостей; правило R08 переносит её за VPN.",
+   "critical": false
+  },
+  {
+   "id": "vpn_auth",
+   "topic": "Администрирование: аутентификация VPN",
+   "type": "choice",
+   "required": true,
+   "allow_unknown": true,
+   "show_if": {
+    "q": "remote_admin",
+    "in": [
+     "vpn",
+     "vpn_bastion"
+    ]
+   },
+   "text": "Как аутентифицируются пользователи VPN?",
+   "options": [
+    {
+     "value": "cert_mfa",
+     "label": "Персональный сертификат + MFA"
+    },
+    {
+     "value": "password_only",
+     "label": "Только логин и пароль"
+    }
+   ],
+   "why": "VPN с одним паролем превращает украденный пароль в доступ к внутренним административным интерфейсам.",
+   "critical": true,
+   "task": {
+    "what": "Выяснить способ аутентификации VPN и наличие MFA для каждого администратора",
+    "who": "Сетевой администратор",
+    "blocks": "Административный путь через VPN (R08, R09)"
+   }
+  },
+  {
+   "id": "admin_source",
+   "topic": "Администрирование: источник",
+   "type": "choice",
+   "required": true,
+   "allow_unknown": true,
+   "show_if": {
+    "fact": "remote_admin_any"
+   },
+   "text": "Откуда подключается администратор?",
+   "options": [
+    {
+     "value": "office",
+     "label": "Из офиса с фиксированными адресами"
+    },
+    {
+     "value": "anywhere",
+     "label": "Из дома / любой сети"
+    }
+   ],
+   "why": "Источник подключения определяет, можно ли ограничить вход адресами и нужен ли VPN."
+  },
+  {
+   "id": "admin_mfa",
+   "topic": "Администрирование: MFA",
+   "type": "bool",
+   "required": true,
+   "allow_unknown": true,
+   "show_if": {
+    "fact": "remote_admin_any"
+   },
+   "text": "Используется ли многофакторная аутентификация администраторов?",
+   "why": "Без MFA украденный пароль администратора даёт полный доступ.",
+   "critical": true,
+   "task": {
+    "what": "Проверить, включена ли MFA для всех административных учётных записей",
+    "who": "Администратор безопасности",
+    "blocks": "Подтверждение защищённого административного пути"
+   }
+  },
+  {
+   "id": "admin_targets",
+   "topic": "Администрирование: цели",
+   "type": "multi",
+   "required": true,
+   "allow_unknown": true,
+   "show_if": {
+    "fact": "remote_admin_any"
+   },
+   "text": "Что администрируется удалённо?",
+   "options": [
+    {
+     "value": "content",
+     "label": "Содержимое (админ-панель)"
+    },
+    {
+     "value": "servers",
+     "label": "ОС серверов"
+    },
+    {
+     "value": "database",
+     "label": "База данных"
+    },
+    {
+     "value": "cloud_console",
+     "label": "Облачная консоль"
+    }
+   ],
+   "why": "Цели определяют, какие связи разрешить с bastion и что журналировать."
+  },
+  {
+   "id": "contractor_access",
+   "topic": "Подрядчик",
+   "type": "bool",
+   "required": true,
+   "allow_unknown": false,
+   "text": "Нужен ли доступ подрядчику (поддержка, разработка)?",
+   "why": "Доступ подрядчика ограничивают по сроку, целям и отзывают по окончании договора."
+  },
+  {
+   "id": "contractor_term",
+   "topic": "Подрядчик: срок и отзыв",
+   "type": "choice",
+   "required": true,
+   "allow_unknown": true,
+   "show_if": {
+    "q": "contractor_access",
+    "eq": true
+   },
+   "text": "Как ограничен срок доступа подрядчика?",
+   "options": [
+    {
+     "value": "fixed_with_revoke",
+     "label": "Срок договора и регламент отзыва"
+    },
+    {
+     "value": "indefinite",
+     "label": "Бессрочно"
+    }
+   ],
+   "why": "Неотозванный доступ бывшего подрядчика — частая причина инцидентов.",
+   "critical": true,
+   "task": {
+    "what": "Зафиксировать срок доступа подрядчика и процедуру отзыва",
+    "who": "Куратор договора",
+    "blocks": "Решение о доступе подрядчика"
+   }
+  },
+  {
+   "id": "file_upload",
+   "topic": "Загрузка файлов",
+   "type": "bool",
+   "required": true,
+   "allow_unknown": false,
+   "text": "Загружают ли пользователи или сотрудники файлы в ресурс?",
+   "why": "Загружаемые файлы требуют карантина и изолированной обработки."
+  },
+  {
+   "id": "upload_processing",
+   "topic": "Загрузка: обработка",
+   "type": "choice",
+   "required": true,
+   "allow_unknown": true,
+   "show_if": {
+    "q": "file_upload",
+    "eq": true
+   },
+   "text": "Что происходит с загруженными файлами?",
+   "options": [
+    {
+     "value": "store_only",
+     "label": "Только хранятся и выдаются"
+    },
+    {
+     "value": "process",
+     "label": "Обрабатываются (миниатюры, транскодирование, анализ)"
+    }
+   ],
+   "why": "Обработка недоверенного файла — запуск кода парсера на данных атакующего."
+  },
+  {
+   "id": "processor_rights",
+   "topic": "Загрузка: права обработчика",
+   "type": "choice",
+   "required": true,
+   "allow_unknown": true,
+   "show_if": {
+    "q": "upload_processing",
+    "eq": "process"
+   },
+   "text": "С какими правами работает обработчик файлов?",
+   "options": [
+    {
+     "value": "isolated",
+     "label": "Изолирован: только карантин и публичное хранилище"
+    },
+    {
+     "value": "shared_app",
+     "label": "Общая учётная запись приложения"
+    }
+   ],
+   "why": "Обработчик не должен иметь доступа к БД, секретам и интернету.",
+   "critical": true,
+   "task": {
+    "what": "Проверить права учётной записи обработчика файлов",
+    "who": "Разработчик / DevOps",
+    "blocks": "Изоляция обработчика"
+   }
+  },
+  {
+   "id": "egress_limited",
+   "topic": "Исходящие связи",
+   "type": "bool",
+   "required": true,
+   "allow_unknown": true,
+   "show_if": {
+    "fact": "has_integrations"
+   },
+   "text": "Ограничены ли исходящие соединения только нужными адресами интеграций?",
+   "why": "Избыточный выход в интернет может стать каналом выгрузки данных."
+  },
+  {
+   "id": "updates_owner",
+   "topic": "Обновления",
+   "type": "choice",
+   "required": true,
+   "allow_unknown": true,
+   "text": "Кто обновляет компоненты (ОС, библиотеки, приложение)?",
+   "options": [
+    {
+     "value": "named_team",
+     "label": "Назначенный ответственный / команда"
+    },
+    {
+     "value": "provider",
+     "label": "Провайдер (для управляемых сервисов)"
+    },
+    {
+     "value": "nobody",
+     "label": "Не назначен"
+    }
+   ],
+   "why": "Неустранённая уязвимость компонента — причина инцидента Equifax.",
+   "critical": true,
+   "task": {
+    "what": "Назначить владельца обновлений и срок установки исправлений",
+    "who": "Руководитель проекта",
+    "blocks": "План обновлений"
+   }
+  },
+  {
+   "id": "logs_viewers",
+   "topic": "Журналы",
+   "type": "choice",
+   "required": true,
+   "allow_unknown": true,
+   "text": "Кто просматривает журналы событий?",
+   "options": [
+    {
+     "value": "security",
+     "label": "Ответственный за безопасность / служба ИБ"
+    },
+    {
+     "value": "admins_all",
+     "label": "Все администраторы"
+    },
+    {
+     "value": "nobody",
+     "label": "Никто регулярно"
+    }
+   ],
+   "why": "Журнал полезен, только если кто-то его читает и реагирует."
+  },
+  {
+   "id": "central_logs",
+   "topic": "Журналы: централизация",
+   "type": "bool",
+   "required": true,
+   "allow_unknown": true,
+   "show_if": {
+    "q": "logs_viewers",
+    "eq": "security"
+   },
+   "text": "Нужен ли централизованный сбор и корреляция журналов (SIEM) с назначенной реакцией?",
+   "why": "SIEM связывает события; реакция назначается отдельно."
+  },
+  {
+   "id": "ips_blocking",
+   "topic": "Автоматическая блокировка",
+   "type": "choice",
+   "required": true,
+   "allow_unknown": true,
+   "show_if": {
+    "all": [
+     {
+      "fact": "sensitive"
+     },
+     {
+      "q": "public_web",
+      "eq": true
+     }
+    ]
+   },
+   "text": "Допустима ли автоматическая блокировка трафика перед внутренним контуром (IPS) и как вести себя при отказе устройства?",
+   "options": [
+    {
+     "value": "no",
+     "label": "Нет, только обнаружение"
+    },
+    {
+     "value": "fail_open",
+     "label": "Да, при отказе пропускать трафик (fail-open)"
+    },
+    {
+     "value": "fail_closed",
+     "label": "Да, при отказе блокировать (fail-closed)"
+    }
+   ],
+   "why": "IPS на пути трафика влияет на доступность при ложном срабатывании и отказе."
+  },
+  {
+   "id": "backups",
+   "topic": "Копии",
+   "type": "bool",
+   "required": true,
+   "allow_unknown": false,
+   "text": "Делаются ли резервные копии данных и конфигурации?",
+   "why": "Копии нужны для восстановления; важны изоляция управления и проверка восстановления."
+  },
+  {
+   "id": "backup_admin",
+   "topic": "Копии: кто может удалить",
+   "type": "choice",
+   "required": true,
+   "allow_unknown": true,
+   "show_if": {
+    "q": "backups",
+    "eq": true
+   },
+   "text": "Кто может удалить резервные копии?",
+   "options": [
+    {
+     "value": "separate",
+     "label": "Только отдельная учётная запись / копии неизменяемы"
+    },
+    {
+     "value": "same_admin",
+     "label": "Тот же администратор, что управляет данными"
+    }
+   ],
+   "why": "Если одна учётная запись удаляет данные и копии, «бэкап есть» не помогает.",
+   "critical": true,
+   "task": {
+    "what": "Проверить, кто имеет право удалять копии и включено ли удержание",
+    "who": "Администратор резервного копирования",
+    "blocks": "Изоляция управления копиями"
+   }
+  },
+  {
+   "id": "restore_tested",
+   "topic": "Копии: проверка восстановления",
+   "type": "choice",
+   "required": true,
+   "allow_unknown": true,
+   "show_if": {
+    "q": "backups",
+    "eq": true
+   },
+   "text": "Проверялось ли восстановление из копии в отдельной среде?",
+   "options": [
+    {
+     "value": "yes",
+     "label": "Да, есть протокол"
+    },
+    {
+     "value": "no",
+     "label": "Нет"
+    }
+   ],
+   "why": "Без репетиции вывод о соответствии RPO/RTO остаётся неизвестным."
+  },
+  {
+   "id": "rpo_minutes",
+   "topic": "Копии: RPO",
+   "type": "number",
+   "required": true,
+   "allow_unknown": true,
+   "show_if": {
+    "q": "backups",
+    "eq": true
+   },
+   "text": "Целевой RPO — допустимая потеря данных, минут?",
+   "why": "RPO задаёт частоту копий."
+  },
+  {
+   "id": "rto_minutes",
+   "topic": "Копии: RTO",
+   "type": "number",
+   "required": true,
+   "allow_unknown": true,
+   "show_if": {
+    "q": "backups",
+    "eq": true
+   },
+   "text": "Целевой RTO — допустимое время восстановления сервиса, минут?",
+   "why": "RTO задаёт требования к процессу восстановления."
+  }
+ ]
+}
